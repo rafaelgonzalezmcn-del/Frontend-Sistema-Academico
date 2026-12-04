@@ -459,8 +459,9 @@ const onCropperImageLoad = () => {
         </div>
       </div>
 
-      <!-- Historial Académico (solo estudiantes) -->
-      <div v-if="displayUser?.role?.name === 'estudiante'" class="history-section">
+      <!-- Historial Académico (solo estudiantes). Un estudiante solo ve el suyo:
+           el de un compañero es privado (el backend responde 403). -->
+      <div v-if="displayUser?.role?.name === 'estudiante' && (!isViewOnly || user?.role?.name !== 'estudiante')" class="history-section">
         <h3 class="section-title">Historial Académico</h3>
         <HistorialAcademico :student-id="displayUser?.id" />
       </div>

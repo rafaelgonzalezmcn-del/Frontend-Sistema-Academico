@@ -14,6 +14,9 @@
       <h3>{{ tarea.titulo }}</h3>
       <p v-if="tarea.descripcion" class="text-muted">{{ tarea.descripcion }}</p>
       <p><strong>Fecha límite:</strong> {{ formatDate(tarea.fecha_limite) }}</p>
+      <p v-if="tarea.permite_entrega_tardia !== undefined">
+        <strong>Entregas tardías:</strong> {{ tarea.permite_entrega_tardia ? 'se aceptan (quedan marcadas con su retraso)' : 'no se aceptan' }}
+      </p>
       
       <!-- Resumen de entregas -->
       <div v-if="resumen" class="resumen-entregas">
@@ -80,7 +83,10 @@
               </td>
               <td>
                 <span v-if="item?.ha_entregado" class="badge" :class="esEntregaTarde(item) ? 'bg-danger' : 'bg-success'">
-                  {{ esEntregaTarde(item) ? '⚠️ Tarde' : '✓ Entregado' }}
+                  <template v-if="esEntregaTarde(item) && item?.entrega?.minutos_retraso > 0">
+                    ⏰ Entregada con {{ formatearRetraso(item.entrega.minutos_retraso) }} de retraso
+                  </template>
+                  <template v-else>{{ esEntregaTarde(item) ? '⚠️ Tarde' : '✓ Entregado' }}</template>
                 </span>
                 <span v-else class="badge bg-warning text-dark">✗ Pendiente</span>
               </td>
@@ -188,6 +194,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import EntregaService from '@/services/EntregaService';
+import { formatearRetraso } from '@/utils/formatters';
 
 const route = useRoute();
 const router = useRouter();
@@ -232,6 +239,11 @@ const getFileName = (path) => {
 
 // Verificar si la entrega fue después de la fecha límite
 const esEntregaTarde = (item) => {
+  // El backend ya calcula el retraso (y no cuenta como tardía la "entrega"
+  // sin archivo que se crea cuando el profesor califica directamente)
+  if (item?.entrega && item.entrega.minutos_retraso !== undefined) {
+    return item.entrega.minutos_retraso > 0;
+  }
   if (!item?.entrega?.fecha_entrega || !tarea.value?.fecha_limite) return false;
   const fechaEntrega = new Date(item.entrega.fecha_entrega);
   const fechaLimite = new Date(tarea.value.fecha_limite);

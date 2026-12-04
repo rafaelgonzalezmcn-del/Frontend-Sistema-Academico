@@ -73,6 +73,8 @@ const closeModal = () => {
 const saveItem = async () => {
   try {
     const data = { ...form.value };
+    // Cuál año está activo se cambia solo con el botón "Activar"
+    delete data.active;
     if (data.grade_order === '' || data.grade_order === null) delete data.grade_order;
     else data.grade_order = parseInt(data.grade_order, 10);
 
@@ -89,10 +91,27 @@ const saveItem = async () => {
 };
 
 const activateItem = async (id) => {
+  const anio = schoolYears.value.find(y => y.id === id);
+  if (!window.confirm(`¿Activar el año lectivo "${anio?.name ?? ''}"? El año activo actual quedará inactivo y sus cursos dejarán de verse en las pantallas de profesores y estudiantes.`)) {
+    return;
+  }
   try {
     await api.put(`/school-years/${id}/activate`);
     await fetchData();
   } catch (e) {
+    // El año actual tiene cursos sin cerrar: se muestra el aviso y se pide
+    // una segunda confirmación antes de activar igual
+    if (e.response?.status === 409 && e.response?.data?.data?.requiere_confirmacion) {
+      if (window.confirm(`${e.response.data.message}\n\n¿Activar de todos modos?`)) {
+        try {
+          await api.put(`/school-years/${id}/activate`, { confirmar: true });
+          await fetchData();
+        } catch (e2) {
+          error.value = e2.response?.data?.message || 'Error al activar';
+        }
+      }
+      return;
+    }
     error.value = e.response?.data?.message || 'Error al activar';
   }
 };
@@ -236,12 +255,9 @@ onMounted(fetchData);
             <input v-model.number="form.grade_order" type="number" min="1" placeholder="ej: 1, 2, 3..." />
             <small class="form-help">Define el orden académico. Si se deja vacío, se ordena por fecha de inicio.</small>
           </div>
-          <div class="form-group" v-if="editingItem">
-            <label class="checkbox-label">
-              <input v-model="form.active" type="checkbox" />
-              Activo
-            </label>
-          </div>
+          <p v-if="editingItem" class="form-help">
+            Para cambiar el año activo usa el botón "Activar" en la lista: avisa si quedan cursos sin cerrar.
+          </p>
           <div class="modal-footer">
             <button type="button" @click="closeModal" class="btn-cancel">Cancelar</button>
             <button type="submit" class="btn-primary">Guardar</button>

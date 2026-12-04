@@ -3,6 +3,7 @@ import { ref, onMounted, watch, computed, onUnmounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { apiNormalized as api } from '../../services/apiNormalized';
 import { api as apiRaw } from '../../services/apiNormalized';
+import { useAuth } from '@/composables/useAuth';
 
 const route = useRoute();
 const router = useRouter();
@@ -17,6 +18,9 @@ const loading = ref(true);
 const error = ref({ message: '', type: '' });
 const showModal = ref(false);
 const editingUser = ref(null);
+// El admin no puede cambiar su propio rol (el backend también lo impide)
+const { user: usuarioActual } = useAuth();
+const editandoMiCuenta = computed(() => !!editingUser.value && editingUser.value.id === usuarioActual.value?.id);
 
 // Operaciones masivas
 const selectedUsers = ref(new Set());
@@ -969,7 +973,7 @@ onUnmounted(() => {
         <form @submit.prevent="saveUser" class="modal-body">
           <div class="form-group">
             <label>Rol *</label>
-            <select v-model="form.role_id" required>
+            <select v-model="form.role_id" required :disabled="editandoMiCuenta" :title="editandoMiCuenta ? 'No puedes cambiar tu propio rol' : ''">
               <option value="">Seleccionar rol</option>
               <option v-for="role in roles" :key="role.id" :value="role.id">
                 {{ getRoleName(role.name) }}

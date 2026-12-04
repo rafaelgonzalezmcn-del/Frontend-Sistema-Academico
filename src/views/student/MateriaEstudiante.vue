@@ -126,8 +126,11 @@
                     </div>
                     <div class="tarea-status">
                       <span v-if="tarea.ha_entregado && tarea.mi_entrega?.nota" class="tarea-nota">Calificación: {{ tarea.mi_entrega.nota }}/{{ tarea.puntaje_maximo }}</span>
-                      <span v-else-if="tarea.ha_entregado" class="badge badge-success">✓ Entregado</span>
-                      <span v-else class="badge badge-warning">⏳ Pendiente</span>
+                      <span v-if="tarea.ha_entregado && tarea.mi_entrega?.minutos_retraso > 0" class="badge badge-tardia">⏰ Entregada con {{ formatearRetraso(tarea.mi_entrega.minutos_retraso) }} de retraso</span>
+                      <span v-else-if="tarea.ha_entregado && !tarea.mi_entrega?.nota" class="badge badge-success">✓ Entregado</span>
+                      <span v-else-if="!tarea.ha_entregado && tarea.estado === 'vencida' && tarea.permite_entrega_tardia" class="badge badge-tardia">🟠 Vencida · aún puedes entregar con retraso</span>
+                      <span v-else-if="!tarea.ha_entregado && tarea.estado === 'vencida'" class="badge badge-vencida">⛔ Vencida · ya no se aceptan entregas</span>
+                      <span v-else-if="!tarea.ha_entregado" class="badge badge-warning">⏳ Pendiente</span>
                     </div>
                   </div>
                 </div>
@@ -206,7 +209,7 @@ import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useAuth } from '@/composables/useAuth';
 import { apiNormalized, api as apiRaw } from '@/services/apiNormalized';
-import { formatFileSize, getIniciales } from '@/utils/formatters';
+import { formatFileSize, getIniciales, formatearRetraso } from '@/utils/formatters';
 
 // Componentes compartidos
 import NotasSection from '@/views/shared/components/notas/NotasSection.vue';
@@ -465,5 +468,14 @@ onMounted(async () => {
 .badge-warning {
   background: #fef3c7;
   color: #92400e;
+}
+.badge-tardia {
+  background: #fff4e5;
+  color: #b45309;
+}
+
+.badge-vencida {
+  background: #fdecea;
+  color: #9b1c1c;
 }
 </style>

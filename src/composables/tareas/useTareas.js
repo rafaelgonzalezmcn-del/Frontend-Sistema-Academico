@@ -21,6 +21,8 @@ export function useTareas(modulos) {
   const newTareaDescripcion = ref('');
   const newTareaFechaLimite = ref('');
   const newTareaPuntajeMaximo = ref(100);
+  // Por defecto no se aceptan entregas después de la fecha límite
+  const newTareaPermiteTardia = ref(false);
   const newTareaArchivo = ref(null);
   const newTareaParcialId = ref(null);
   const newTareaParametroId = ref(null);
@@ -97,6 +99,7 @@ export function useTareas(modulos) {
       formData.append('fecha_limite', newTareaFechaLimite.value);
       formData.append('modulo_id', newTareaModuloId.value);
       formData.append('puntaje_maximo', newTareaPuntajeMaximo.value);
+      formData.append('permite_entrega_tardia', newTareaPermiteTardia.value ? '1' : '0');
       if (newTareaParcialId.value) formData.append('parcial_id', newTareaParcialId.value);
       if (newTareaParametroId.value) formData.append('parametro_id', newTareaParametroId.value);
       
@@ -139,6 +142,7 @@ export function useTareas(modulos) {
       formData.append('descripcion', data.descripcion || '');
       formData.append('fecha_limite', data.fecha_limite);
       formData.append('puntaje_maximo', Number(data.puntaje_maximo) || 100);
+      formData.append('permite_entrega_tardia', data.permite_entrega_tardia ? '1' : '0');
       formData.append('modulo_id', Number(data.moduloId));
       
       if (data.parcial_id && data.parcial_id > 0) {
@@ -193,6 +197,7 @@ export function useTareas(modulos) {
       descripcion: tarea.descripcion || '',
       fecha_limite: fechaFormateada,
       puntaje_maximo: tarea.puntaje_maximo || 100,
+      permite_entrega_tardia: !!tarea.permite_entrega_tardia,
       moduloId: moduloId,
       parcial_id: tarea.parcial_id && tarea.parcial_id > 0 ? Number(tarea.parcial_id) : null,
       parametro_id: tarea.parametro_id && tarea.parametro_id > 0 ? Number(tarea.parametro_id) : null
@@ -225,6 +230,7 @@ export function useTareas(modulos) {
     newTareaDescripcion.value = '';
     newTareaFechaLimite.value = '';
     newTareaPuntajeMaximo.value = 100;
+    newTareaPermiteTardia.value = false;
     newTareaArchivo.value = null;
     newTareaModuloId.value = null;
     newTareaParcialId.value = null;
@@ -258,6 +264,7 @@ export function useTareas(modulos) {
     newTareaDescripcion,
     newTareaFechaLimite,
     newTareaPuntajeMaximo,
+    newTareaPermiteTardia,
     newTareaArchivo,
     newTareaParcialId,
     newTareaParametroId,

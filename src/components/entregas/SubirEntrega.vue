@@ -45,9 +45,16 @@
       
       <!-- Sin entrega -->
       <div v-else>
-        <!-- Si la tarea está vencida, mostrar aviso -->
+        <!-- Vencida y el profesor NO acepta entregas tardías: no se puede entregar -->
+        <div v-if="tareaVencida && !aceptaTardias" class="alert alert-cerrada">
+          ⛔ La fecha límite de esta tarea ya pasó y el profesor no acepta entregas tardías.
+        </div>
+
+        <template v-else>
+        <!-- Vencida pero el profesor acepta entregas tardías -->
         <div v-if="tareaVencida" class="alert alert-warning">
-          ⚠️ La fecha límite de esta tarea ha vencido. Puedes entregar pero no podrás cancelar después.
+          ⚠️ La fecha límite ya pasó, pero el profesor acepta entregas tardías.
+          Tu entrega quedará marcada con el tiempo de retraso y no podrás cancelarla después.
         </div>
         
         <button @click="showForm = true" class="btn btn-primary">
@@ -112,6 +119,7 @@
             </button>
           </div>
         </form>
+        </template>
       </div>
     </div>
     
@@ -173,6 +181,10 @@ const tareaVencida = computed(() => {
   if (!tarea.value?.fecha_limite) return false;
   return new Date(tarea.value.fecha_limite) < new Date();
 });
+
+// Si la tarea no trae el dato (versión anterior del backend), se asume que sí
+// acepta, que era el comportamiento de siempre; el backend decide al final.
+const aceptaTardias = computed(() => tarea.value?.permite_entrega_tardia !== false);
 
 const esTarde = computed(() => {
   if (!miEntrega.value?.fecha_entrega || !tarea.value?.fecha_limite) return false;
@@ -815,5 +827,13 @@ onMounted(() => {
   to {
     transform: rotate(360deg);
   }
+}
+.alert-cerrada {
+  background: #fdecea;
+  border: 1px solid #f5c2c0;
+  color: #9b1c1c;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 12px;
 }
 </style>

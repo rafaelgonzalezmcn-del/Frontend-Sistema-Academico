@@ -135,11 +135,23 @@ class ToastService {
   _createToastElement(message, type) {
     const toast = document.createElement('div');
     toast.className = `toast-item toast-${type}`;
-    toast.innerHTML = `
-      <span class="toast-icon">${this._getIcon(type)}</span>
-      <span class="toast-content">${message}</span>
-      <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
-    `;
+    // Se arma con textContent y no con innerHTML: los mensajes del servidor
+    // incluyen nombres de secciones, materias o usuarios, y un nombre con
+    // HTML (por ejemplo "<img onerror=...>") se habría ejecutado aquí.
+    const icono = document.createElement('span');
+    icono.className = 'toast-icon';
+    icono.textContent = this._getIcon(type);
+
+    const contenido = document.createElement('span');
+    contenido.className = 'toast-content';
+    contenido.textContent = message == null ? '' : String(message);
+
+    const cerrar = document.createElement('button');
+    cerrar.className = 'toast-close';
+    cerrar.textContent = '✕';
+    cerrar.addEventListener('click', () => toast.remove());
+
+    toast.append(icono, contenido, cerrar);
     return toast;
   }
 

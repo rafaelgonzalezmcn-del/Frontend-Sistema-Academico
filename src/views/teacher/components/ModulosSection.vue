@@ -302,8 +302,8 @@ const formatFileSize = (tamano) => {
                   >
                     {{ entregasResumen[tarea.id].total_entregados }}/{{ entregasResumen[tarea.id].total_estudiantes }} entregas
                   </span>
-                  <span class="tarea-estado" :class="tarea.estado === 'vencida' ? 'vencida' : 'pendiente'">
-                    {{ tarea.estado === 'vencida' ? 'Vencida' : 'Abierta' }}
+                  <span class="tarea-estado" :class="tarea.estado === 'vencida' ? (tarea.permite_entrega_tardia ? 'tardia' : 'vencida') : 'pendiente'">
+                    {{ tarea.estado === 'vencida' ? (tarea.permite_entrega_tardia ? 'Vencida · acepta tardías' : 'Vencida') : 'Abierta' }}
                   </span>
                 </button>
               </li>
@@ -494,6 +494,11 @@ const formatFileSize = (tamano) => {
 .tarea-estado.vencida {
   background: #fef2f2;
   color: #991b1b;
+}
+
+.tarea-estado.tardia {
+  background: #fff4e5;
+  color: #b45309;
 }
 
 @media (max-width: 600px) {

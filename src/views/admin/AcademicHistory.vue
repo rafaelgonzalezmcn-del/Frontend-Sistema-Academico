@@ -46,7 +46,10 @@ const getStatusBadge = (status) => {
   return map[status] || 'badge-secondary';
 };
 
-const getStatusLabel = (status) => {
+// Un curso "concluido" sin nota final quedó cerrado sin calificaciones:
+// no cuenta como aprobado para la promoción.
+const getStatusLabel = (status, nota = undefined) => {
+  if (status === 'concluido' && nota === null) return 'Sin calificación';
   const map = {
     'aprobado': 'Aprobado',
     'reprobado': 'Reprobado',
@@ -140,7 +143,7 @@ onMounted(fetchData);
             <td>{{ course.final_grade ?? '—' }}</td>
             <td>
               <span :class="['badge', getStatusBadge(course.status)]">
-                {{ getStatusLabel(course.status) }}
+                {{ getStatusLabel(course.status, course.final_grade) }}
               </span>
             </td>
             <td>{{ course.school_year }}</td>

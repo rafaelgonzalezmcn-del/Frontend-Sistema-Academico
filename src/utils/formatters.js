@@ -38,3 +38,24 @@ export const getIniciales = (nombre) => {
   }
   return partes[0].substring(0, 2).toUpperCase();
 };
+
+/**
+ * Convierte minutos de retraso en texto: "45 min", "3 h 10 min", "2 días 5 h".
+ * Devuelve '' si no hubo retraso.
+ */
+export function formatearRetraso(minutos) {
+  const total = Number(minutos) || 0;
+  if (total <= 0) return '';
+
+  const dias = Math.floor(total / 1440);
+  const horas = Math.floor((total % 1440) / 60);
+  const mins = total % 60;
+
+  if (dias > 0) {
+    return `${dias} día${dias !== 1 ? 's' : ''}` + (horas > 0 ? ` ${horas} h` : '');
+  }
+  if (horas > 0) {
+    return `${horas} h` + (mins > 0 ? ` ${mins} min` : '');
+  }
+  return `${mins} min`;
+}

@@ -5,7 +5,7 @@ import { useTareas } from '@/composables/tareas/useTareas';
 import { useParciales } from '@/composables/useParciales';
 import api from '@/services/api';
 import { apiNormalized } from '@/services/apiNormalized';
-import { formatFecha, formatFileSize, getEstadoColor } from '@/utils/formatters';
+import { formatFecha, formatFileSize, getEstadoColor, formatearRetraso } from '@/utils/formatters';
 import SubirEntrega from '@/components/entregas/SubirEntrega.vue';
 
 const props = defineProps({
@@ -42,6 +42,7 @@ const {
   newTareaDescripcion,
   newTareaFechaLimite,
   newTareaPuntajeMaximo,
+  newTareaPermiteTardia,
   newTareaArchivo,
   newTareaParcialId,
   newTareaParametroId,
@@ -229,6 +230,10 @@ onMounted(async () => {
         <label class="form-label">Descripción</label>
         <textarea v-model="newTareaDescripcion" placeholder="Instrucciones de la tarea" class="tarea-textarea" rows="2"></textarea>
       </div>
+      <label class="check-tardia">
+        <input v-model="newTareaPermiteTardia" type="checkbox" />
+        Aceptar entregas después de la fecha límite (quedarán marcadas con su retraso)
+      </label>
       <div class="form-group">
         <label class="form-label">Archivo adjunto</label>
         <input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.ppt,.pptx" @change="handleTareaFileSelect($event.target.files[0])" class="file-input" />
@@ -272,6 +277,10 @@ onMounted(async () => {
                   <label class="form-label">Puntaje máximo</label>
                   <input v-model.number="editingTareaData.puntaje_maximo" type="number" min="1" max="1000" class="tarea-input" style="width: 100px;" />
                 </div>
+                <label class="check-tardia">
+                  <input v-model="editingTareaData.permite_entrega_tardia" type="checkbox" />
+                  Aceptar entregas después de la fecha límite
+                </label>
                 <div class="form-group">
                   <label class="form-label">Parcial</label>
                   <select v-model="editingTareaData.parcial_id" class="tarea-input" @change="handleEditParcialChange">
@@ -323,8 +332,10 @@ onMounted(async () => {
                           {{ formatFecha(tarea.fecha_limite) }}
                         </span>
                       </div>
-                      <span class="estado-badge" :class="tarea.estado">
-                        <template v-if="tarea.ha_entregado">✅ Entregado</template>
+                      <span class="estado-badge" :class="[tarea.estado, { tardia: tarea.mi_entrega?.minutos_retraso > 0 }]">
+                        <template v-if="tarea.ha_entregado && tarea.mi_entrega?.minutos_retraso > 0">⏰ Entregada con {{ formatearRetraso(tarea.mi_entrega.minutos_retraso) }} de retraso</template>
+                        <template v-else-if="tarea.ha_entregado">✅ Entregado</template>
+                        <template v-else-if="tarea.estado === 'vencida' && tarea.permite_entrega_tardia">🟠 Vencida · acepta entregas tardías</template>
                         <template v-else>{{ tarea.estado === 'vencida' ? '🔴 Vencida' : '🟡 Pendiente' }}</template>
                       </span>
                     </div>
@@ -487,6 +498,21 @@ onMounted(async () => {
 .estado-badge.vencida {
   background: #fee2e2;
   color: #991b1b;
+}
+
+.estado-badge.tardia {
+  background: #fff4e5;
+  color: #b45309;
+}
+
+.check-tardia {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 0.9rem;
+  color: #374151;
+  cursor: pointer;
 }
 
 .archivo-link {

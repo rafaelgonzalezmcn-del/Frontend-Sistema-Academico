@@ -78,7 +78,10 @@ const getStatusClass = (status) => {
 };
 
 // Obtener texto del estado
-const getStatusLabel = (status) => {
+// Un curso "concluido" sin nota final quedó cerrado sin calificaciones:
+// no cuenta como aprobado para la promoción.
+const getStatusLabel = (status, nota = undefined) => {
+  if (status === 'concluido' && nota === null) return 'Sin calificación';
   const labels = {
     'cursando': 'Cursando',
     'aprobado': 'Aprobado',
@@ -133,7 +136,7 @@ onMounted(() => {
             
             <div class="course-status">
               <span :class="['status-badge', getStatusClass(course.status)]">
-                {{ getStatusLabel(course.status) }}
+                {{ getStatusLabel(course.status, course.final_grade) }}
               </span>
             </div>
             

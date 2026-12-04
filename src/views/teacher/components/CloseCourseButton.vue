@@ -2,6 +2,7 @@
 import { ref, onMounted, computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { apiNormalized } from '@/services/apiNormalized';
+import api from '@/services/api';
 
 const props = defineProps({
   subjectId: {
@@ -22,6 +23,10 @@ const isChecking = ref(true);
 const isClosed = ref(false);
 const error = ref('');
 const success = ref('');
+// Confirmación antes de cerrar: siempre se pregunta, y si el backend
+// devuelve advertencias (tareas abiertas, estudiantes sin notas) se muestran.
+const mostrarConfirmacion = ref(false);
+const advertencias = ref(null);
 
 // Verificar estado del curso
 const checkCourseStatus = async () => {
@@ -39,6 +44,17 @@ const checkCourseStatus = async () => {
   }
 };
 
+const pedirConfirmacion = () => {
+  error.value = '';
+  advertencias.value = null;
+  mostrarConfirmacion.value = true;
+};
+
+const cancelarCierre = () => {
+  mostrarConfirmacion.value = false;
+  advertencias.value = null;
+};
+
 // Cerrar curso
 const closeCourse = async () => {
   if (isClosed.value) return;
@@ -48,10 +64,17 @@ const closeCourse = async () => {
   isLoading.value = true;
   
   try {
-    const response = await apiNormalized.post(`/subjects/${props.subjectId}/sections/${props.sectionId}/close`);
+    // Se usa el cliente sin avisos automáticos: el 409 con advertencias
+    // no es un error, se muestra aquí mismo para que el profesor decida.
+    const { data: response } = await api.post(
+      `/subjects/${props.subjectId}/sections/${props.sectionId}/close`,
+      { confirmar: !!advertencias.value }
+    );
     
     success.value = response.message || 'Curso cerrado correctamente';
     isClosed.value = true;
+    mostrarConfirmacion.value = false;
+    advertencias.value = null;
     
     emit('closed', response.data);
     
@@ -63,6 +86,12 @@ const closeCourse = async () => {
   } catch (e) {
     const status = e.response?.status;
     const message = e.response?.data?.message || 'Error al cerrar el curso';
+
+    if (status === 409 && e.response?.data?.data?.requiere_confirmacion) {
+      advertencias.value = e.response.data.data;
+      return;
+    }
+    mostrarConfirmacion.value = false;
     
     if (status === 422) {
       // Curso ya cerrado
@@ -92,7 +121,7 @@ onMounted(() => {
     <!-- Botón habilitado -->
     <button 
       v-else-if="!isClosed"
-      @click="closeCourse"
+      @click="pedirConfirmacion"
       :disabled="isLoading"
       class="btn-close-course"
     >
@@ -110,6 +139,39 @@ onMounted(() => {
       <span>✓</span>
       Curso ya cerrado
     </button>
+
+    <!-- Confirmación del cierre -->
+    <div v-if="mostrarConfirmacion && !isClosed" class="modal-overlay" @click.self="cancelarCierre">
+      <div class="modal-cierre">
+        <h4>🔒 Cerrar el curso</h4>
+        <p>Al cerrar, se calculan las notas finales y quedan oficiales. Ya no podrás crear tareas ni calificar hasta que el administrador lo reabra.</p>
+
+        <div v-if="advertencias" class="advertencias">
+          <p><strong>Antes de cerrar revisa lo siguiente:</strong></p>
+          <div v-if="advertencias.tareas_abiertas?.length">
+            <p>📝 Tareas que todavía no vencen ({{ advertencias.tareas_abiertas.length }}):</p>
+            <ul>
+              <li v-for="t in advertencias.tareas_abiertas" :key="t.id">
+                {{ t.titulo }} — vence {{ new Date(t.fecha_limite).toLocaleString('es-EC') }}
+              </li>
+            </ul>
+          </div>
+          <div v-if="advertencias.estudiantes_sin_notas?.length">
+            <p>👤 Estudiantes sin ninguna nota ({{ advertencias.estudiantes_sin_notas.length }}):</p>
+            <ul>
+              <li v-for="est in advertencias.estudiantes_sin_notas" :key="est.id">{{ est.nombre }}</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="acciones">
+          <button class="btn-cancelar" :disabled="isLoading" @click="cancelarCierre">Cancelar</button>
+          <button class="btn-close-course" :disabled="isLoading" @click="closeCourse">
+            {{ isLoading ? 'Cerrando...' : (advertencias ? 'Cerrar de todos modos' : 'Sí, cerrar el curso') }}
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- Mensaje de error -->
     <div v-if="error" class="message error">
@@ -195,5 +257,58 @@ onMounted(() => {
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-cierre {
+  background: white;
+  border-radius: 12px;
+  padding: 20px 24px;
+  width: min(520px, 92vw);
+  max-height: 85vh;
+  overflow-y: auto;
+  color: #1f2937;
+  font-size: 14px;
+}
+
+.modal-cierre h4 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.advertencias {
+  margin: 12px 0;
+  padding: 12px 14px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+  color: #7c2d12;
+}
+
+.advertencias ul {
+  margin: 4px 0 8px 18px;
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.btn-cancelar {
+  padding: 10px 16px;
+  background: #f3f4f6;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  cursor: pointer;
 }
 </style>

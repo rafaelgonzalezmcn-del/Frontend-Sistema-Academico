@@ -80,11 +80,16 @@ const fetchData = async () => {
   }
 };
 
+// Avisos del backend antes de cerrar (tareas abiertas, estudiantes sin notas).
+// Si llegan, el botón pasa a "Cerrar de todos modos" y se reenvía con confirmar.
+const advertencias = ref(null);
+
 const openCloseModal = (course) => {
   if (course.is_closed) return;
   selectedCourse.value = course;
   observations.value = '';
   closeResult.value = null;
+  advertencias.value = null;
   showConfirmModal.value = true;
 };
 
@@ -96,12 +101,17 @@ const closeCourse = async () => {
   try {
     const res = await api.post(
       `/subjects/${selectedCourse.value.subject_id}/sections/${selectedCourse.value.section_id}/close`,
-      { observations: observations.value || 'Cierre administrativo' }
+      { observations: observations.value || 'Cierre administrativo', confirmar: !!advertencias.value }
     );
     closeResult.value = res.data;
     // Refresh data
     await fetchData();
   } catch (e) {
+    const datos = e.response?.data?.data;
+    if (e.response?.status === 409 && datos?.requiere_confirmacion) {
+      advertencias.value = datos;
+      return;
+    }
     closeResult.value = {
       error: e.response?.data?.message || Object.values(e.response?.data?.errors || {}).flat().join(', ') || 'Error al cerrar el curso',
     };
@@ -115,6 +125,7 @@ const closeModal = () => {
   selectedCourse.value = null;
   observations.value = '';
   closeResult.value = null;
+  advertencias.value = null;
 };
 
 // ─── Reabrir un curso cerrado ─────────────────────────────────────
@@ -310,12 +321,31 @@ onMounted(fetchData);
             </div>
 
             <div class="warning-box">
-              ⚠️ Esta acción cerrará el curso para todos los estudiantes, calculando notas finales automáticamente. Los estudiantes sin notas serán marcados como "concluido".
+              ⚠️ Esta acción cerrará el curso para todos los estudiantes, calculando notas finales automáticamente. Los estudiantes sin ninguna nota quedarán "sin calificación" y no podrán ser promovidos hasta que se les califique.
             </div>
 
             <div class="form-group">
               <label>Observaciones (opcional)</label>
               <textarea v-model="observations" rows="3" placeholder="Motivo del cierre administrativo..."></textarea>
+            </div>
+
+            <div v-if="advertencias" class="advertencias-cierre">
+              <p><strong>Antes de cerrar revisa lo siguiente:</strong></p>
+              <div v-if="advertencias.tareas_abiertas?.length">
+                <p>📝 Tareas que todavía no vencen ({{ advertencias.tareas_abiertas.length }}):</p>
+                <ul>
+                  <li v-for="t in advertencias.tareas_abiertas" :key="t.id">
+                    {{ t.titulo }} — vence {{ new Date(t.fecha_limite).toLocaleString('es-EC') }}
+                  </li>
+                </ul>
+              </div>
+              <div v-if="advertencias.estudiantes_sin_notas?.length">
+                <p>👤 Estudiantes sin ninguna nota ({{ advertencias.estudiantes_sin_notas.length }}):</p>
+                <ul>
+                  <li v-for="est in advertencias.estudiantes_sin_notas" :key="est.id">{{ est.nombre }}</li>
+                </ul>
+              </div>
+              <p>Si cierras igual, las notas quedarán oficiales tal como están.</p>
             </div>
           </div>
 
@@ -331,7 +361,7 @@ onMounted(fetchData);
         <div class="modal-footer">
           <button v-if="!closeResult" @click="closeModal" class="btn-cancel" :disabled="closing">Cancelar</button>
           <button v-if="!closeResult" @click="closeCourse" class="btn-danger" :disabled="closing">
-            {{ closing ? 'Cerrando...' : 'Confirmar cierre' }}
+            {{ closing ? 'Cerrando...' : (advertencias ? 'Cerrar de todos modos' : 'Confirmar cierre') }}
           </button>
           <button v-if="closeResult" @click="closeModal" class="btn-primary">Cerrar</button>
         </div>
@@ -476,4 +506,17 @@ onMounted(fetchData);
 .btn-cancel:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-sm { padding: 4px 10px; font-size: 12px; }
 .text-muted { color: #9ca3af; font-style: italic; }
+.advertencias-cierre {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+  color: #7c2d12;
+  font-size: 14px;
+}
+
+.advertencias-cierre ul {
+  margin: 4px 0 8px 18px;
+}
 </style>
