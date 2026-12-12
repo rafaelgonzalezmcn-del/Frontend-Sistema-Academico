@@ -44,22 +44,6 @@ const getIcon = (description) => {
   return '📋';
 };
 
-const getChangeDetails = (changes) => {
-  if (!changes) return null;
-  
-  const details = [];
-  for (const [key, change] of Object.entries(changes)) {
-    if (change.before !== change.after) {
-      details.push({
-        field: key,
-        before: change.before,
-        after: change.after
-      });
-    }
-  }
-  return details;
-};
-
 onMounted(() => {
   fetchLogs();
 });

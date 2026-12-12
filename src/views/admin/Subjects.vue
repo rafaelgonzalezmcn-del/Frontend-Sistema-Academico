@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue';
-import api from '../../services/api';
+import { api } from '@/services/apiNormalized';
 
 const subjects = ref([]);
 const loading = ref(true);
@@ -13,7 +13,7 @@ const form = ref({ name: '' });
 const fetchData = async () => {
   loading.value = true;
   try {
-    const res = await api.get('/subjects');
+    const res = await api.get('/subjects', { silencioso: true });
     subjects.value = res.data.data || res.data;
   } catch (e) {
     error.value = 'Error al cargar materias';
@@ -36,9 +36,9 @@ const closeModal = () => {
 const saveItem = async () => {
   try {
     if (editingItem.value) {
-      await api.put(`/subjects/${editingItem.value.id}`, form.value);
+      await api.put(`/subjects/${editingItem.value.id}`, form.value, { silencioso: true });
     } else {
-      await api.post('/subjects', form.value);
+      await api.post('/subjects', form.value, { silencioso: true });
     }
     await fetchData();
     closeModal();
@@ -50,7 +50,7 @@ const saveItem = async () => {
 const deleteItem = async (id) => {
   if (!confirm('¿Eliminar esta materia?')) return;
   try {
-    await api.delete(`/subjects/${id}`);
+    await api.delete(`/subjects/${id}`, { silencioso: true });
     await fetchData();
   } catch (e) {
     error.value = e.response?.data?.message || 'Error';

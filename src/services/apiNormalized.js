@@ -1,10 +1,18 @@
 import axios from 'axios';
 import { getData, getMessage, getMeta, getDownloadInfo } from '@/utils/responseHelper';
 import { toast } from './ToastService';
+import { invalidarSiHuboCambios } from '@/composables/useCatalogos';
 
 /**
  * Instancia base de axios
  * F4-T3: Mejorado para manejar errores 4xx/5xx correctamente
+ */
+/**
+ * Cliente HTTP único del frontend (hallazgo AR-7). Exporta dos formas de usarlo:
+ * - apiNormalized: devuelve { data, meta, message } ya extraídos (recomendado).
+ * - api: la respuesta de axios tal cual (para archivos/blobs o pantallas antiguas).
+ * Ambos comparten la misma instancia, el token y el manejo de errores.
+ * Con { silencioso: true } la pantalla muestra sus propios errores (sin aviso automático).
  */
 const api = axios.create({
   baseURL: '/api',
@@ -28,16 +36,14 @@ api.interceptors.request.use((config) => {
 
 // F4-T3: Interceptor para manejar errores de respuesta
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // Si se creó, editó o borró algo, los catálogos en caché ya no sirven
+    invalidarSiHuboCambios(response.config);
+    return response;
+  },
   (error) => {
     // Petición cancelada a propósito (AbortController): no es un error para el usuario
     if (axios.isCancel(error)) {
-      return Promise.reject(error);
-    }
-
-    // Peticiones marcadas con { silencioso: true } manejan su propio error
-    // (ej.: cargar una selfie que no existe es normal y no debe mostrar aviso)
-    if (error.config?.silencioso) {
       return Promise.reject(error);
     }
 
@@ -59,6 +65,13 @@ api.interceptors.response.use(
         if (window.location.pathname !== '/login') {
           window.location.href = '/login';
         }
+      }
+
+      // Peticiones marcadas con { silencioso: true } manejan su propio error
+      // (ej.: cargar una selfie que no existe es normal y no debe mostrar aviso).
+      // La sesión vencida (401, arriba) se maneja igual en todas.
+      if (error.config?.silencioso) {
+        return Promise.reject(error);
       }
       
       // 403: No autorizado
@@ -85,7 +98,7 @@ api.interceptors.response.use(
       if (status >= 500) {
         toast.error('Error interno del servidor. Intenta más tarde.');
       }
-    } else if (error.request) {
+    } else if (error.request && !error.config?.silencioso) {
       // Error de red - no hubo respuesta
       toast.error('No se pudo conectar con el servidor. Verifica tu conexión.');
     }

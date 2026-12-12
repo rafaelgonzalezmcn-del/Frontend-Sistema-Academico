@@ -163,7 +163,7 @@ const estaActiva = (opcion) => {
   bottom: 0;
   width: var(--sidebar-ancho);
   background: #ffffff;
-  border-right: 1px solid #e5e7eb;
+  border-right: 1px solid var(--gris-200);
   display: flex;
   flex-direction: column;
   padding: 16px 12px 12px;
@@ -187,7 +187,7 @@ const estaActiva = (opcion) => {
 .grupo-separador {
   display: none;
   border: 0;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--gris-200);
   margin: 0 6px 8px;
 }
 
@@ -223,18 +223,18 @@ const estaActiva = (opcion) => {
   gap: 10px;
   margin-top: 8px;
   padding: 9px 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--gris-200);
   border-radius: 8px;
-  background: #f9fafb;
-  color: #4b5563;
+  background: var(--gris-50);
+  color: var(--gris-600);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 }
 
 .boton-contraer:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--gris-100);
+  color: var(--gris-900);
 }
 
 .boton-contraer:focus-visible {
@@ -264,7 +264,7 @@ const estaActiva = (opcion) => {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #6b7280;
+  color: var(--gris-500);
 }
 
 ul {
@@ -279,7 +279,7 @@ ul {
   gap: 10px;
   padding: 9px 12px;
   border-radius: 8px;
-  color: #374151;
+  color: var(--gris-700);
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
@@ -288,8 +288,8 @@ ul {
 }
 
 .opcion:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--gris-100);
+  color: var(--gris-900);
 }
 
 .opcion:focus-visible {

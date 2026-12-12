@@ -1,15 +1,11 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue';
-import { useRoute } from 'vue-router';
-import { apiNormalized } from '@/services/apiNormalized';
-import api from '@/services/api';
 
+import { apiNormalized } from '@/services/apiNormalized';
+
+// El curso se identifica por su id (antes: materia + sección)
 const props = defineProps({
-  subjectId: {
-    type: Number,
-    required: true
-  },
-  sectionId: {
+  cursoId: {
     type: Number,
     required: true
   }
@@ -32,7 +28,7 @@ const advertencias = ref(null);
 const checkCourseStatus = async () => {
   isChecking.value = true;
   try {
-    const response = await apiNormalized.get(`/subjects/${props.subjectId}/sections/${props.sectionId}/status`);
+    const response = await apiNormalized.get(`/cursos/${props.cursoId}/estado`);
     isClosed.value = response.data.is_closed || false;
   } catch (e) {
     console.error('Error checking course status:', e);
@@ -64,11 +60,12 @@ const closeCourse = async () => {
   isLoading.value = true;
   
   try {
-    // Se usa el cliente sin avisos automáticos: el 409 con advertencias
+    // Sin avisos automáticos (silencioso): el 409 con advertencias
     // no es un error, se muestra aquí mismo para que el profesor decida.
-    const { data: response } = await api.post(
-      `/subjects/${props.subjectId}/sections/${props.sectionId}/close`,
-      { confirmar: !!advertencias.value }
+    const response = await apiNormalized.post(
+      `/cursos/${props.cursoId}/cerrar`,
+      { confirmar: !!advertencias.value },
+      { silencioso: true }
     );
     
     success.value = response.message || 'Curso cerrado correctamente';
@@ -198,7 +195,7 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   padding: 12px 16px;
-  color: #6b7280;
+  color: var(--gris-500);
   font-size: 14px;
 }
 
@@ -207,7 +204,7 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   padding: 12px 20px;
-  background: #dc2626;
+  background: var(--rojo);
   color: white;
   border: none;
   border-radius: 8px;
@@ -226,7 +223,7 @@ onMounted(() => {
 }
 
 .btn-close-course.disabled {
-  background: #9ca3af;
+  background: var(--gris-400);
   cursor: not-allowed;
 }
 
@@ -237,7 +234,7 @@ onMounted(() => {
 }
 
 .message.error {
-  background: #fee2e2;
+  background: var(--rojo-suave);
   color: #991b1b;
 }
 
@@ -275,7 +272,7 @@ onMounted(() => {
   width: min(520px, 92vw);
   max-height: 85vh;
   overflow-y: auto;
-  color: #1f2937;
+  color: var(--gris-800);
   font-size: 14px;
 }
 
@@ -306,8 +303,8 @@ onMounted(() => {
 
 .btn-cancelar {
   padding: 10px 16px;
-  background: #f3f4f6;
-  border: 1px solid #d1d5db;
+  background: var(--gris-100);
+  border: 1px solid var(--gris-300);
   border-radius: 8px;
   cursor: pointer;
 }

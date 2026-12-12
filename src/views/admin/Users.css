@@ -1,0 +1,213 @@
+/*
+ * Estilos de Users.vue (solo se aplican a esa vista: scoped).
+ * Diciembre de 2026: se pasaron a este archivo para que la vista quede
+ * corta y sea más fácil de leer (hallazgo AR-3).
+ */
+
+/* ─── Loading ─────────────────────────────────────────────── */
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px 0;
+  font-size: 15px;
+  color: var(--gris-500);
+}
+
+.loading-spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--gris-200);
+  border-top-color: var(--morado);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Errores ─────────────────────────────────────────────── */
+.error-message {
+  text-align: center;
+  padding: 32px 16px;
+  border: 1px solid;
+  border-radius: 8px;
+  margin: 16px 0;
+}
+
+.error-message[data-type="empty"] {
+  color: var(--gris-500);
+  background: var(--gris-50);
+  border-color: var(--gris-200);
+}
+
+.error-message[data-type="auth"] {
+  color: #b45309;
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.error-message[data-type="network"] {
+  color: var(--rojo);
+  background: var(--rojo-claro);
+  border-color: var(--rojo-borde);
+}
+
+.error-message[data-type="server"],
+.error-message[data-type="unknown"] {
+  color: var(--rojo);
+  background: var(--rojo-claro);
+  border-color: var(--rojo-borde);
+}
+
+.error-icon {
+  font-size: 32px;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.error-message p {
+  margin: 0 0 12px;
+  font-size: 15px;
+}
+
+.error-inline {
+  text-align: center;
+  padding: 8px 16px;
+  color: var(--rojo);
+  font-size: 14px;
+}
+
+.btn-retry {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 8px 20px;
+  background: var(--morado);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.15s ease;
+}
+
+.btn-retry:hover {
+  background: #6d28d9;
+}
+
+/* ─── Filtro desde dashboard ─────────────────────────────── */
+.filter-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  background: var(--azul-claro);
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--azul-oscuro);
+}
+
+.banner-icon { font-size: 18px; }
+.banner-text { flex: 1; font-weight: 500; }
+
+.banner-clear {
+  padding: 4px 12px;
+  background: var(--azul);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.15s ease;
+}
+
+.banner-clear:hover { background: #2563eb; }
+
+.filter-banner.eligible {
+  background: var(--verde-claro);
+  border-color: var(--verde-borde);
+  color: var(--verde-oscuro);
+}
+
+.filter-banner.eligible .banner-clear {
+  background: #22c55e;
+}
+
+.filter-banner.eligible .banner-clear:hover {
+  background: #16a34a;
+}
+
+.filter-banner.role {
+  background: var(--verde-claro);
+  border-color: var(--verde-borde);
+  color: var(--verde-oscuro);
+}
+
+.filter-banner.role .banner-clear {
+  background: #22c55e;
+}
+
+.filter-banner.role .banner-clear:hover {
+  background: #16a34a;
+}
+
+/* ─── Barra de acciones masivas ───────────────────────────── */
+.batch-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: var(--azul-claro);
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.batch-count {
+  font-weight: 600;
+  color: var(--azul-oscuro);
+  font-size: 14px;
+}
+
+.btn-batch {
+  padding: 6px 14px;
+  background: var(--azul);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  transition: background 0.15s ease;
+}
+
+.btn-batch:hover { background: #2563eb; }
+.btn-batch:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-batch-danger {
+  background: var(--rojo-medio);
+}
+
+.btn-batch-danger:hover { background: var(--rojo); }
+
+.btn-batch-clear {
+  margin-left: auto;
+  padding: 6px 14px;
+  background: transparent;
+  color: var(--gris-500);
+  border: 1px solid var(--gris-300);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.btn-batch-clear:hover { background: var(--gris-100); }

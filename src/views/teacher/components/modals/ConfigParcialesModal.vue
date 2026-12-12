@@ -169,7 +169,7 @@ const close = () => {
 }
 
 .total-excedido {
-  color: #dc2626;
+  color: var(--rojo);
   font-weight: 600;
 }
 

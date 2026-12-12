@@ -226,20 +226,20 @@ const navigateTo = (card) => {
   margin: 0;
   font-size: 24px;
   font-weight: 700;
-  color: #111827;
+  color: var(--gris-900);
 }
 
 .dashboard-header p {
   margin: 4px 0 0;
   font-size: 14px;
-  color: #4b5563;
+  color: var(--gris-600);
 }
 
 .seccion-titulo {
   margin: 28px 0 12px;
   font-size: 16px;
   font-weight: 600;
-  color: #374151;
+  color: var(--gris-700);
 }
 
 .alert-item:focus-visible,
@@ -256,8 +256,8 @@ const navigateTo = (card) => {
 
 /* ─── Año lectivo activo ────────────────────────────────── */
 .active-year-banner {
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
+  background: var(--verde-claro);
+  border: 1px solid var(--verde-borde);
   border-radius: 8px;
   padding: 12px 20px;
   margin-top: 20px;
@@ -266,7 +266,7 @@ const navigateTo = (card) => {
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  color: #166534;
+  color: var(--verde-oscuro);
 }
 
 .year-icon { font-size: 18px; }
@@ -279,7 +279,7 @@ const navigateTo = (card) => {
 
 .alerts-title {
   font-size: 16px;
-  color: #374151;
+  color: var(--gris-700);
   margin: 0 0 12px;
   font-weight: 600;
 }
@@ -315,10 +315,10 @@ const navigateTo = (card) => {
 }
 
 .metric-card.green { background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-left: 5px solid #10b981; }
-.metric-card.blue { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border-left: 5px solid #3b82f6; }
-.metric-card.red { background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%); border-left: 5px solid #ef4444; }
-.metric-card.yellow { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-left: 5px solid #f59e0b; }
-.metric-card.gray { background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%); border-left: 5px solid #9ca3af; }
+.metric-card.blue { background: linear-gradient(135deg, var(--azul-claro) 0%, var(--azul-suave) 100%); border-left: 5px solid var(--azul); }
+.metric-card.red { background: linear-gradient(135deg, var(--rojo-claro) 0%, var(--rojo-suave) 100%); border-left: 5px solid var(--rojo-medio); }
+.metric-card.yellow { background: linear-gradient(135deg, #fffbeb 0%, var(--ambar-suave) 100%); border-left: 5px solid #f59e0b; }
+.metric-card.gray { background: linear-gradient(135deg, var(--gris-50) 0%, var(--gris-100) 100%); border-left: 5px solid var(--gris-400); }
 
 .metric-icon { 
   font-size: 32px; 
@@ -341,14 +341,14 @@ const navigateTo = (card) => {
 .metric-value {
   font-size: 28px;
   font-weight: 700;
-  color: #111827;
+  color: var(--gris-900);
   line-height: 1.2;
   white-space: nowrap;
 }
 
 .metric-label {
   font-size: 13px;
-  color: #6b7280;
+  color: var(--gris-500);
   font-weight: 500;
   white-space: nowrap;
 }
@@ -357,13 +357,13 @@ const navigateTo = (card) => {
 .error-fallback {
   text-align: center;
   padding: 20px;
-  color: #6b7280;
+  color: var(--gris-500);
 }
 
 .btn-retry {
   margin-top: 8px;
   padding: 8px 20px;
-  background: #7c3aed;
+  background: var(--morado);
   color: white;
   border: none;
   border-radius: 6px;

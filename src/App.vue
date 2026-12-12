@@ -21,10 +21,8 @@ const conMenuAdmin = computed(() =>
   && route.path.startsWith('/admin')
 );
 
-// El aula de un curso (profesor) dibuja su propio menú lateral con el índice
-const conMenuCurso = computed(() =>
-  showNavbar.value && ['CursoProfesor', 'MateriaProfesor'].includes(route.name)
-);
+// El aula de un curso (profesor y estudiante) dibuja su propio menú lateral con el índice
+const conMenuCurso = computed(() => showNavbar.value && route.meta.aula === true);
 
 // Cualquier pantalla con menú lateral: deja espacio a la izquierda y muestra ☰ en celular
 const conMenuLateral = computed(() => conMenuAdmin.value || conMenuCurso.value);

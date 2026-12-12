@@ -55,54 +55,8 @@
       <section class="schedule-section">
         <h2 class="section-title">Mi Horario</h2>
         
-        <div v-if="schedule && schedule.length > 0" class="schedule-grid-wrapper">
-          <div class="schedule-grid">
-            <!-- Encabezados -->
-            <div class="grid-header">
-              <div class="time-header">Hora</div>
-              <div 
-                v-for="day in days" 
-                :key="day" 
-                class="day-header"
-              >
-                {{ day }}
-              </div>
-            </div>
-            
-            <!-- Cuerpo del horario -->
-            <div class="grid-body">
-              <div 
-                v-for="hour in hours" 
-                :key="hour" 
-                class="grid-row"
-              >
-                <div class="time-cell">{{ hour.toString().padStart(2, '0') }}:00</div>
-                <div 
-                  v-for="day in days" 
-                  :key="day" 
-                  class="schedule-cell"
-                >
-                  <template v-if="getScheduleForCell(day, hour)">
-                    <div class="schedule-content">
-                      <div class="subject-name">
-                        {{ getScheduleForCell(day, hour).subject?.name }}
-                      </div>
-                      <div class="section-name">
-                        {{ getScheduleForCell(day, hour).section?.name }}
-                      </div>
-                      <div class="time-range">
-                        {{ getScheduleForCell(day, hour).start_time }} - 
-                        {{ getScheduleForCell(day, hour).end_time }}
-                      </div>
-                    </div>
-                  </template>
-                  <div v-else class="empty-cell"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
+        <HorarioSemanal v-if="schedule.length > 0" :clases="schedule" />
+        
         <div v-else class="empty-state">
           <p>No tienes clases programadas.</p>
         </div>
@@ -112,6 +66,7 @@
 </template>
 
 <script setup>
+import HorarioSemanal from '@/components/HorarioSemanal.vue';
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuth } from '../../composables/useAuth';
@@ -127,8 +82,6 @@ const schedule = ref([]); // Array de clases
 const schoolYear = ref('');
 const sectionName = ref('');
 
-// Días de la semana
-const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
 const userName = computed(() => {
   if (user.value) {
@@ -137,55 +90,7 @@ const userName = computed(() => {
   return 'Estudiante';
 });
 
-// Obtener todas las horas que cubren las clases (desde inicio hasta fin)
-const hours = computed(() => {
-  if (!schedule.value || schedule.value.length === 0) {
-    return [];
-  }
-  
-  let minHour = 23;
-  let maxHour = 0;
-  
-  schedule.value.forEach(item => {
-    if (item.start_time && item.end_time && 
-        typeof item.start_time === 'string' && 
-        typeof item.end_time === 'string') {
-      
-      const startHour = parseInt(item.start_time.split(':')[0], 10);
-      const endHour = parseInt(item.end_time.split(':')[0], 10);
-      
-      if (!isNaN(startHour) && startHour < minHour) {
-        minHour = startHour;
-      }
-      if (!isNaN(endHour) && endHour > maxHour) {
-        maxHour = endHour;
-      }
-    }
-  });
-  
-  // Generar array de horas desde la primera hasta la última
-  const result = [];
-  for (let h = minHour; h <= maxHour; h++) {
-    if (h >= 5 && h <= 22) {
-      result.push(h);
-    }
-  }
-  
-  return result;
-});
 
-// Obtener clase para una celda específica
-const getScheduleForCell = (day, hour) => {
-  const result = schedule.value.find(item => {
-    if (item.day !== day) return false;
-    if (!item.start_time || !item.end_time) return false;
-    const startHour = parseInt(item.start_time.split(':')[0], 10);
-    const endHour = parseInt(item.end_time.split(':')[0], 10);
-    if (isNaN(startHour) || isNaN(endHour)) return false;
-    return hour >= startHour && hour < endHour;
-  });
-  return result;
-};
 
 const fetchMaterias = async () => {
   try {
@@ -239,11 +144,14 @@ const fetchSchedule = async () => {
   }
 };
 
+// Entrar al aula del curso (materia + sección)
 const irAMateria = (materia) => {
-  router.push({
-    name: 'MateriaEstudiante',
-    params: { id: materia.id }
-  });
+  if (materia.curso_id) {
+    router.push(`/estudiante/curso/${materia.curso_id}`);
+    return;
+  }
+  // Sin id del curso: la ruta anterior lo busca y redirige
+  router.push({ name: 'MateriaEstudiante', params: { id: materia.id } });
 };
 
 onMounted(async () => {
@@ -261,5 +169,4 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-/* Component-specific styles are in global.css */
 </style>

@@ -61,44 +61,15 @@
           <button @click="openModalForSection(selectedSectionId)" class="btn-primary btn-sm">+ Crear primer horario</button>
         </div>
 
-        <!-- Cuadrícula -->
-        <div v-else class="schedule-grid">
-          <div class="grid-header">
-            <div class="time-header">Hora</div>
-            <div v-for="day in weekDays" :key="day" class="day-header">{{ day }}</div>
-          </div>
-          <div class="grid-body">
-            <div v-for="hour in gridHours" :key="hour" class="grid-row">
-              <div class="time-cell">{{ hour }}</div>
-              <div
-                v-for="day in weekDays"
-                :key="day"
-                class="schedule-cell"
-                :class="{ 'has-schedule': getScheduleForCell(day, hour) }"
-                @click="onCellClick(day, hour)"
-              >
-                <div v-if="getScheduleForCell(day, hour)" class="schedule-content">
-                  <div class="subject-name">{{ getScheduleForCell(day, hour).subject }}</div>
-                  <div class="teacher-name">{{ getScheduleForCell(day, hour).teacher }}</div>
-                  <div class="time-badge">{{ getScheduleForCell(day, hour).timeRange }}</div>
-                </div>
-                <div v-else class="empty-cell">
-                  <span class="plus-icon">+</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Leyenda -->
-        <div v-if="currentSectionSchedules.length > 0" class="grid-legend">
-          <span class="legend-item">
-            <span class="legend-color occupied"></span> Ocupado (clic para editar)
-          </span>
-          <span class="legend-item">
-            <span class="legend-color free"></span> Libre (clic para crear)
-          </span>
-        </div>
+        <!-- Cuadrícula (components/CuadriculaHorario.vue) -->
+        <CuadriculaHorario
+          v-else
+          :horarios="currentSectionSchedules"
+          :teachers="teachers"
+          :subjects="subjects"
+          @editar="openModal"
+          @crear="openModalWithDayHour"
+        />
       </div>
 
       <!-- Sin sección seleccionada -->
@@ -150,84 +121,31 @@
       </div>
     </div>
 
-    <!-- ═══════════ MODAL ═══════════ -->
-    <div v-if="showModal" class="modal-overlay" @click.self="closeModal">
-      <div class="modal">
-        <div class="modal-header">
-          <h3>{{ editingItem ? 'Editar' : 'Nuevo' }} Horario</h3>
-          <button @click="closeModal" class="close-btn">&times;</button>
-        </div>
-        <form @submit.prevent="saveItem" class="modal-body">
-          <div class="form-group">
-            <label>Profesor *</label>
-            <select v-model="form.teacher_id" required>
-              <option value="">Seleccionar profesor</option>
-              <option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">
-                {{ teacher.first_name }} {{ teacher.last_name }}
-              </option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Materia *</label>
-            <select v-model="form.subject_id" required>
-              <option value="">Seleccionar materia</option>
-              <option v-for="subject in subjects" :key="subject.id" :value="subject.id">{{ subject.name }}</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Sección *</label>
-            <select v-model="form.section_id" required>
-              <option value="">Seleccionar sección</option>
-              <option v-for="section in filteredSections" :key="section.id" :value="section.id">
-                {{ section.grade?.name }} — {{ section.name }}
-              </option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Día *</label>
-            <select v-model="form.day" required>
-              <option value="">Seleccionar día</option>
-              <option v-for="day in weekDays" :key="day" :value="day">{{ day }}</option>
-            </select>
-          </div>
-          <div class="form-row">
-            <div class="form-group">
-              <label>Hora Inicio *</label>
-              <input v-model="form.start_time" type="time" required />
-            </div>
-            <div class="form-group">
-              <label>Hora Fin *</label>
-              <input v-model="form.end_time" type="time" required />
-            </div>
-          </div>
-          <!-- Un curso tiene un solo profesor: si cambia, se puede aplicar a todos sus horarios -->
-          <label v-if="cambiaProfesorDelCurso" class="opcion-curso">
-            <input type="checkbox" v-model="aplicarATodoElCurso" />
-            <span>
-              Cambiar el profesor en <strong>todos los horarios</strong> de este curso
-              ({{ horariosDelCurso }} horario{{ horariosDelCurso === 1 ? '' : 's' }}).
-              Si no lo marcas y el curso tiene más horarios, el cambio se rechazará.
-            </span>
-          </label>
-          <div v-if="saveError" class="form-error" role="alert">{{ saveError }}</div>
-          <div class="modal-footer">
-            <button type="button" @click="closeModal" class="btn-cancel">Cancelar</button>
-            <button type="submit" class="btn-primary">Guardar</button>
-          </div>
-        </form>
-      </div>
-    </div>
+    <FormularioHorario
+      v-if="showModal"
+      :horario="editingItem"
+      :inicial="form"
+      :teachers="teachers"
+      :subjects="subjects"
+      :sections="filteredSections"
+      :horarios="schedules"
+      @cerrar="closeModal"
+      @guardado="alGuardarHorario"
+    />
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { apiNormalized as api } from '../../services/apiNormalized';
+import { cargarCatalogo } from '@/composables/useCatalogos';
+import FormularioHorario from './components/FormularioHorario.vue';
+import CuadriculaHorario from './components/CuadriculaHorario.vue';
+import { formatHora } from '@/utils/formatters';
 
 // ═══════════════════════════════════════════
 // CONSTANTS
 // ═══════════════════════════════════════════
-const SCHEDULE_HOURS = { START: 6, END: 18 };
 
 const weekDays = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
@@ -248,22 +166,8 @@ const loading = ref(true);
 const error = ref('');
 const showModal = ref(false);
 const editingItem = ref(null);
-const saveError = ref('');
-const aplicarATodoElCurso = ref(true);
 
-// ¿Se está cambiando el profesor de un horario que pertenece a un curso?
-const cambiaProfesorDelCurso = computed(() =>
-  !!editingItem.value?.curso_id
-  && form.value.teacher_id
-  && Number(form.value.teacher_id) !== Number(editingItem.value.teacher_id)
-  && Number(form.value.subject_id) === Number(editingItem.value.subject_id)
-  && Number(form.value.section_id) === Number(editingItem.value.section_id)
-);
-
-const horariosDelCurso = computed(() =>
-  schedules.value.filter(s => s.curso_id && s.curso_id === editingItem.value?.curso_id).length
-);
-
+// Valores iniciales del formulario (components/FormularioHorario.vue)
 const form = ref({
   teacher_id: '',
   subject_id: '',
@@ -282,11 +186,11 @@ const fetchData = async () => {
   try {
     const results = await Promise.allSettled([
       Promise.resolve(null), // los horarios se cargan aparte, por año (fetchSchedules)
-      api.get('/teachers'),
-      api.get('/subjects'),
-      api.get('/sections?per_page=100'),
-      api.get('/school-years?per_page=100'),
-      api.get('/grades')
+      cargarCatalogo(api, '/teachers'),
+      cargarCatalogo(api, '/subjects'),
+      cargarCatalogo(api, '/sections?per_page=100'),
+      cargarCatalogo(api, '/school-years?per_page=100'),
+      cargarCatalogo(api, '/grades')
     ]);
 
     const [sRes, tRes, subRes, secRes, yrRes, grRes] = results.map(r => r.value);
@@ -385,92 +289,14 @@ const currentSectionLabel = computed(() => {
   return parts.join(' — ');
 });
 
-const gridHours = computed(() => {
-  if (currentSectionSchedules.value.length === 0) {
-    const hours = [];
-    for (let h = SCHEDULE_HOURS.START; h < SCHEDULE_HOURS.END; h++) {
-      hours.push(`${h.toString().padStart(2, '0')}:00`);
-    }
-    return hours;
-  }
-
-  // Calculate dynamic range from actual schedules
-  let minHour = 23;
-  let maxHour = 0;
-  currentSectionSchedules.value.forEach(s => {
-    const startH = parseInt(formatTime(s.start_time).split(':')[0]);
-    const endH = parseInt(formatTime(s.end_time).split(':')[0]);
-    if (startH < minHour) minHour = startH;
-    if (endH > maxHour) maxHour = endH;
-  });
-
-  // Add 1 hour padding on each side
-  minHour = Math.max(0, minHour - 1);
-  maxHour = Math.min(23, maxHour + 1);
-
-  const hours = [];
-  for (let h = minHour; h <= maxHour; h++) {
-    hours.push(`${h.toString().padStart(2, '0')}:00`);
-  }
-  return hours;
-});
-
 // ═══════════════════════════════════════════
 // GRID HELPERS
 // ═══════════════════════════════════════════
-const formatTime = (time) => {
-  if (!time) return '';
-  if (typeof time === 'string') {
-    const parts = time.split(':');
-    return `${parts[0].padStart(2, '0')}:${parts[1] || '00'}`;
-  }
-  if (time.format) return time.format('HH:mm');
-  return String(time);
-};
-
-const getScheduleForCell = (day, hour) => {
-  const hourNum = parseInt(hour.split(':')[0]);
-
-  const schedule = currentSectionSchedules.value.find(s => {
-    if (s.day !== day) return false;
-    const startH = parseInt(formatTime(s.start_time).split(':')[0]);
-    const startM = parseInt(formatTime(s.start_time).split(':')[1] || '0');
-    const endH = parseInt(formatTime(s.end_time).split(':')[0]);
-    const endM = parseInt(formatTime(s.end_time).split(':')[1] || '0');
-    const startDecimal = startH + startM / 60;
-    const endDecimal = endH + endM / 60;
-
-    return hourNum >= startDecimal && hourNum < endDecimal;
-  });
-
-  if (!schedule) return null;
-
-  return {
-    id: schedule.id,
-    subject: getSubjectName(schedule.subject_id),
-    teacher: getTeacherName(schedule.teacher_id),
-    timeRange: `${formatTime(schedule.start_time)}–${formatTime(schedule.end_time)}`,
-    startHour: parseInt(formatTime(schedule.start_time).split(':')[0]),
-    startMinute: parseInt(formatTime(schedule.start_time).split(':')[1] || '0'),
-    endHour: parseInt(formatTime(schedule.end_time).split(':')[0]),
-    endMinute: parseInt(formatTime(schedule.end_time).split(':')[1] || '0'),
-    day: schedule.day,
-    raw: schedule
-  };
-};
+const formatTime = formatHora;
 
 // ═══════════════════════════════════════════
 // CELL INTERACTIONS
 // ═══════════════════════════════════════════
-const onCellClick = (day, hour) => {
-  const existing = getScheduleForCell(day, hour);
-  if (existing) {
-    openModal(existing.raw);
-  } else {
-    openModalWithDayHour(day, hour);
-  }
-};
-
 const openModalWithDayHour = (day, hour) => {
   const hourNum = parseInt(hour.split(':')[0]);
   // Default 1-hour slot starting at the clicked hour
@@ -483,7 +309,6 @@ const openModalWithDayHour = (day, hour) => {
     end_time: `${(hourNum + 1).toString().padStart(2, '0')}:00`
   };
   editingItem.value = null;
-  saveError.value = '';
   showModal.value = true;
 };
 
@@ -497,7 +322,6 @@ const openModalForSection = (sectionId) => {
     end_time: ''
   };
   editingItem.value = null;
-  saveError.value = '';
   showModal.value = true;
 };
 
@@ -559,8 +383,6 @@ const getSubjectName = (id) => {
 // MODAL CRUD
 // ═══════════════════════════════════════════
 const openModal = (item = null) => {
-  saveError.value = '';
-  aplicarATodoElCurso.value = true;
   editingItem.value = item;
   if (item) {
     form.value = {
@@ -587,34 +409,11 @@ const openModal = (item = null) => {
 const closeModal = () => {
   showModal.value = false;
   editingItem.value = null;
-  saveError.value = '';
 };
 
-const saveItem = async () => {
-  saveError.value = '';
-  try {
-    const data = { ...form.value };
-    if (editingItem.value && cambiaProfesorDelCurso.value && aplicarATodoElCurso.value) {
-      // 1) Cambia el profesor del curso y de todos sus horarios
-      await api.put(`/cursos/${editingItem.value.curso_id}/profesor`, { teacher_id: data.teacher_id });
-      // 2) Guarda el resto de cambios de este horario (día, horas)
-      await api.put(`/class-schedules/${editingItem.value.id}`, data);
-    } else if (editingItem.value) {
-      await api.put(`/class-schedules/${editingItem.value.id}`, data);
-    } else {
-      await api.post('/class-schedules', data);
-    }
-    await fetchData();
-    closeModal();
-  } catch (e) {
-    if (e.response?.data?.message) {
-      saveError.value = e.response.data.message;
-    } else if (e.response?.data?.errors) {
-      saveError.value = Object.values(e.response.data.errors).flat().join(', ');
-    } else {
-      saveError.value = 'Error al guardar el horario';
-    }
-  }
+const alGuardarHorario = async () => {
+  await fetchData();
+  closeModal();
 };
 
 const deleteItem = async (id) => {
@@ -633,620 +432,4 @@ const deleteItem = async (id) => {
 onMounted(fetchData);
 </script>
 
-<style scoped>
-/* ═══════════════════════════════════════════
-   BASE
-   ═══════════════════════════════════════════ */
-.schedules-view {
-  max-width: 1400px;
-  margin: 0 auto;
-  padding: 20px;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.page-header h2 {
-  margin: 0;
-  font-size: 24px;
-  color: #111827;
-}
-
-.header-actions {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.error-message {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #dc2626;
-  padding: 12px 16px;
-  border-radius: 8px;
-  margin-bottom: 16px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.loading {
-  text-align: center;
-  padding: 40px;
-  color: #6b7280;
-  font-size: 16px;
-}
-
-.btn-retry {
-  padding: 6px 14px;
-  background: #dc2626;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 13px;
-}
-
-/* ═══════════════════════════════════════════
-   FILTERS BAR
-   ═══════════════════════════════════════════ */
-.filters-bar {
-  display: flex;
-  gap: 16px;
-  margin-bottom: 20px;
-  padding: 16px;
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  flex-wrap: wrap;
-}
-
-.filter-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1;
-  min-width: 180px;
-}
-
-.filter-group label {
-  font-size: 12px;
-  font-weight: 600;
-  color: #6b7280;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.filter-group select {
-  padding: 8px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 14px;
-  background: white;
-  color: #111827;
-}
-
-/* ═══════════════════════════════════════════
-   GRID VIEW
-   ═══════════════════════════════════════════ */
-.grid-view {
-  display: flex;
-  flex-direction: column;
-}
-
-.schedule-grid-container {
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.grid-title-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 20px;
-  background: #f9fafb;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.grid-title {
-  margin: 0;
-  font-size: 16px;
-  color: #111827;
-}
-
-.schedule-count {
-  font-size: 13px;
-  color: #6b7280;
-  background: #e5e7eb;
-  padding: 3px 10px;
-  border-radius: 12px;
-}
-
-/* Empty state */
-.empty-state {
-  text-align: center;
-  padding: 60px 20px;
-}
-
-.empty-icon {
-  font-size: 48px;
-  margin-bottom: 12px;
-}
-
-.empty-state p {
-  color: #6b7280;
-  font-size: 15px;
-  margin-bottom: 16px;
-}
-
-.no-section-selected {
-  text-align: center;
-  padding: 80px 20px;
-  background: #f9fafb;
-  border: 2px dashed #d1d5db;
-  border-radius: 12px;
-}
-
-.no-section-selected .empty-icon {
-  font-size: 48px;
-  margin-bottom: 12px;
-}
-
-.no-section-selected p {
-  color: #6b7280;
-  font-size: 15px;
-}
-
-/* ═══════════════════════════════════════════
-   SCHEDULE GRID
-   ═══════════════════════════════════════════ */
-.schedule-grid {
-  display: flex;
-  flex-direction: column;
-}
-
-.grid-header {
-  display: grid;
-  grid-template-columns: 80px repeat(6, 1fr);
-  background: #1f2937;
-  color: white;
-}
-
-.time-header, .day-header {
-  padding: 10px 8px;
-  text-align: center;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.time-header {
-  background: #111827;
-}
-
-.grid-body {
-  display: flex;
-  flex-direction: column;
-}
-
-.grid-row {
-  display: grid;
-  grid-template-columns: 80px repeat(6, 1fr);
-  border-bottom: 1px solid #f3f4f6;
-}
-
-.grid-row:last-child {
-  border-bottom: none;
-}
-
-.time-cell {
-  padding: 8px;
-  text-align: center;
-  font-size: 12px;
-  font-weight: 600;
-  color: #6b7280;
-  background: #f9fafb;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-right: 1px solid #e5e7eb;
-}
-
-.schedule-cell {
-  min-height: 56px;
-  padding: 4px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-  border-right: 1px solid #f3f4f6;
-}
-
-.schedule-cell:last-child {
-  border-right: none;
-}
-
-.schedule-cell:hover {
-  background: #f0f9ff;
-}
-
-.schedule-cell.has-schedule:hover {
-  background: #fef3c7;
-}
-
-.schedule-content {
-  background: #dbeafe;
-  border: 1px solid #93c5fd;
-  border-radius: 6px;
-  padding: 6px 8px;
-  min-height: 44px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.subject-name {
-  font-size: 12px;
-  font-weight: 600;
-  color: #1e40af;
-  line-height: 1.3;
-}
-
-.teacher-name {
-  font-size: 11px;
-  color: #3b82f6;
-  margin-top: 2px;
-}
-
-.time-badge {
-  font-size: 10px;
-  color: #60a5fa;
-  margin-top: 2px;
-  font-weight: 500;
-}
-
-.empty-cell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-}
-
-.plus-icon {
-  font-size: 18px;
-  color: #d1d5db;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-
-.schedule-cell:hover .plus-icon {
-  opacity: 1;
-}
-
-/* Legend */
-.grid-legend {
-  display: flex;
-  gap: 20px;
-  padding: 12px 20px;
-  background: #f9fafb;
-  border-top: 1px solid #e5e7eb;
-}
-
-.legend-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: #6b7280;
-}
-
-.legend-color {
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-  border: 1px solid;
-}
-
-.legend-color.occupied {
-  background: #dbeafe;
-  border-color: #93c5fd;
-}
-
-.legend-color.free {
-  background: white;
-  border-color: #d1d5db;
-}
-
-/* ═══════════════════════════════════════════
-   LIST VIEW
-   ═══════════════════════════════════════════ */
-.list-view .schedules-hierarchy {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.year-section {
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 16px;
-}
-
-.year-title {
-  margin: 0 0 12px;
-  font-size: 18px;
-  color: #111827;
-  padding-bottom: 8px;
-  border-bottom: 2px solid #e5e7eb;
-}
-
-.grade-section {
-  margin-left: 16px;
-  margin-bottom: 12px;
-}
-
-.grade-title {
-  margin: 0 0 8px;
-  font-size: 15px;
-  color: #374151;
-}
-
-.section-section {
-  margin-left: 16px;
-  margin-bottom: 8px;
-}
-
-.section-title {
-  margin: 0 0 6px;
-  font-size: 14px;
-  color: #6b7280;
-}
-
-.data-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-}
-
-.data-table th {
-  background: #f9fafb;
-  padding: 8px 12px;
-  text-align: left;
-  font-weight: 600;
-  color: #374151;
-  border-bottom: 2px solid #e5e7eb;
-}
-
-.data-table td {
-  padding: 8px 12px;
-  border-bottom: 1px solid #f3f4f6;
-  color: #4b5563;
-}
-
-.data-table tr:hover td {
-  background: #f9fafb;
-}
-
-.no-schedules {
-  padding: 12px;
-  color: #9ca3af;
-  font-style: italic;
-  font-size: 13px;
-}
-
-.no-data {
-  text-align: center;
-  padding: 40px;
-  color: #9ca3af;
-  font-size: 15px;
-}
-
-/* ═══════════════════════════════════════════
-   BUTTONS
-   ═══════════════════════════════════════════ */
-.btn-primary {
-  background: #7c3aed;
-  color: white;
-  border: none;
-  padding: 8px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.btn-primary:hover {
-  background: #6d28d9;
-}
-
-.btn-primary.btn-sm {
-  padding: 6px 12px;
-  font-size: 13px;
-}
-
-.btn-secondary {
-  background: white;
-  color: #374151;
-  border: 1px solid #d1d5db;
-  padding: 8px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-.btn-secondary:hover {
-  background: #f9fafb;
-}
-
-.btn-secondary.btn-sm {
-  padding: 6px 12px;
-  font-size: 13px;
-}
-
-.btn-danger {
-  background: #ef4444;
-  color: white;
-  border: none;
-  padding: 6px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 13px;
-}
-
-.btn-danger:hover {
-  background: #dc2626;
-}
-
-.btn-cancel {
-  background: white;
-  color: #374151;
-  border: 1px solid #d1d5db;
-  padding: 8px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-.btn-cancel:hover {
-  background: #f9fafb;
-}
-
-/* ═══════════════════════════════════════════
-   MODAL
-   ═══════════════════════════════════════════ */
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.modal {
-  background: white;
-  border-radius: 12px;
-  width: 90%;
-  max-width: 500px;
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-.modal-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 20px;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.modal-header h3 {
-  margin: 0;
-  font-size: 18px;
-  color: #111827;
-}
-
-.close-btn {
-  background: none;
-  border: none;
-  font-size: 24px;
-  cursor: pointer;
-  color: #6b7280;
-  padding: 0;
-  line-height: 1;
-}
-
-.modal-body {
-  padding: 20px;
-}
-
-.form-group {
-  margin-bottom: 16px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #374151;
-}
-
-.form-group select,
-.form-group input {
-  width: 100%;
-  padding: 8px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  font-size: 14px;
-}
-
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.form-error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #dc2626;
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 13px;
-  margin-bottom: 12px;
-}
-
-.modal-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid #e5e7eb;
-}
-
-/* ═══════════════════════════════════════════
-   RESPONSIVE
-   ═══════════════════════════════════════════ */
-@media (max-width: 768px) {
-  .filters-bar {
-    flex-direction: column;
-  }
-
-  .grid-header, .grid-row {
-    grid-template-columns: 60px repeat(6, minmax(100px, 1fr));
-  }
-
-  .schedule-grid-wrapper {
-    overflow-x: auto;
-  }
-}
-
-.opcion-curso {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  margin: 4px 0 12px;
-  padding: 10px 12px;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
-  border-radius: 8px;
-  font-size: 13px;
-  color: #78350f;
-  line-height: 1.4;
-  cursor: pointer;
-}
-
-.opcion-curso input {
-  margin-top: 2px;
-}
-</style>
+<style scoped src="./Schedules.css"></style>

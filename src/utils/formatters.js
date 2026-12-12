@@ -59,3 +59,17 @@ export function formatearRetraso(minutos) {
   }
   return `${mins} min`;
 }
+
+/**
+ * Hora como "HH:mm" a partir de "H:mm", "HH:mm:ss" u otro valor.
+ * (Antes estaba dentro de Schedules.vue.)
+ */
+export const formatHora = (time) => {
+  if (!time) return '';
+  if (typeof time === 'string') {
+    const parts = time.split(':');
+    return `${parts[0].padStart(2, '0')}:${parts[1] || '00'}`;
+  }
+  if (time.format) return time.format('HH:mm');
+  return String(time);
+};

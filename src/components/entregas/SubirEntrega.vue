@@ -307,10 +307,6 @@ const onSubmit = async () => {
   }
 };
 
-const confirmarBorrar = () => {
-  showConfirmDelete.value = true;
-};
-
 const intentarBorrar = () => {
   errorNoEliminar.value = '';
   
@@ -389,6 +385,13 @@ const cargarMiEntrega = async () => {
     return;
   }
 
+  // Si los datos de la tarea ya dicen que no entregó, no hace falta preguntar
+  // al servidor (antes se hacía una petición por tarea que respondía 404)
+  if (props.tareaData && props.tareaData.ha_entregado === false) {
+    miEntrega.value = null;
+    return;
+  }
+
   // Fallback: intentar llamar al endpoint /mi-entrega (solo si es estudiante)
   try {
     const response = await EntregaService.obtenerMiEntrega(props.tareaId);
@@ -443,7 +446,7 @@ onMounted(() => {
 }
 
 .entrega-realizada {
-  background: #f0fdf4;
+  background: var(--verde-claro);
   border: 1px solid #86efac;
   border-radius: 12px;
   padding: 16px;
@@ -455,7 +458,7 @@ onMounted(() => {
   gap: 10px;
   margin-bottom: 14px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #bbf7d0;
+  border-bottom: 1px solid var(--verde-borde);
 }
 
 .entrega-icon {
@@ -464,7 +467,7 @@ onMounted(() => {
 
 .entrega-titulo {
   font-weight: 700;
-  color: #166534;
+  color: var(--verde-oscuro);
   font-size: 16px;
 }
 
@@ -484,16 +487,16 @@ onMounted(() => {
 .fecha-label,
 .archivo-label {
   font-weight: 600;
-  color: #374151;
+  color: var(--gris-700);
   font-size: 14px;
 }
 
 .fecha-valor {
-  color: #1f2937;
+  color: var(--gris-800);
 }
 
 .archivo-link {
-  color: #3b82f6;
+  color: var(--azul);
   text-decoration: none;
   font-weight: 500;
 }
@@ -520,8 +523,8 @@ onMounted(() => {
 }
 
 .entrega-tiempo.tiempo-tarde {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  background: var(--rojo-claro);
+  border: 1px solid var(--rojo-borde);
   color: #991b1b;
 }
 
@@ -542,15 +545,15 @@ onMounted(() => {
 .entrega-acciones {
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid #bbf7d0;
+  border-top: 1px solid var(--verde-borde);
 }
 
 .btn-borrar {
   padding: 8px 16px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--rojo-borde);
   border-radius: 6px;
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--rojo-claro);
+  color: var(--rojo);
   cursor: pointer;
   font-weight: 500;
   font-size: 14px;
@@ -558,18 +561,18 @@ onMounted(() => {
 }
 
 .btn-borrar:hover {
-  background: #fee2e2;
+  background: var(--rojo-suave);
   border-color: #fca5a5;
 }
 
 .entrega-observacion {
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid #bbf7d0;
+  border-top: 1px solid var(--verde-borde);
 }
 
 .observacion-text {
-  color: #6b7280;
+  color: var(--gris-500);
   font-size: 13px;
   font-style: italic;
 }
@@ -649,19 +652,19 @@ onMounted(() => {
 }
 
 .upload-zone:hover {
-  border-color: #3b82f6;
-  background: #eff6ff;
+  border-color: var(--azul);
+  background: var(--azul-claro);
 }
 
 .upload-zone.drag-over {
-  border-color: #3b82f6;
-  background: #dbeafe;
+  border-color: var(--azul);
+  background: var(--azul-suave);
 }
 
 .upload-zone.has-file {
   border-style: solid;
   border-color: #22c55e;
-  background: #f0fdf4;
+  background: var(--verde-claro);
   padding: 15px 20px;
 }
 
@@ -723,12 +726,12 @@ onMounted(() => {
 }
 
 .btn-remove-file {
-  background: #fee2e2;
+  background: var(--rojo-suave);
   border: none;
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  color: #dc2626;
+  color: var(--rojo);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -738,7 +741,7 @@ onMounted(() => {
 }
 
 .btn-remove-file:hover {
-  background: #fecaca;
+  background: var(--rojo-borde);
 }
 
 .formatos-permitidos {
@@ -794,7 +797,7 @@ onMounted(() => {
   padding: 10px 24px;
   border: none;
   border-radius: 8px;
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  background: linear-gradient(135deg, var(--azul) 0%, #2563eb 100%);
   color: white;
   cursor: pointer;
   font-weight: 500;

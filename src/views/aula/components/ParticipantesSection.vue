@@ -122,18 +122,18 @@ watch(() => props.participantes, loadAllSelfies, { immediate: true });
 .loading {
   text-align: center;
   padding: 40px;
-  color: #6b7280;
+  color: var(--gris-500);
 }
 
 .empty-state {
   text-align: center;
   padding: 60px 20px;
-  background: #f9fafb;
+  background: var(--gris-50);
   border-radius: 12px;
 }
 
 .empty-state p {
-  color: #6b7280;
+  color: var(--gris-500);
   margin-bottom: 16px;
 }
 
@@ -184,7 +184,7 @@ watch(() => props.participantes, loadAllSelfies, { immediate: true });
   margin: 0;
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--gris-800);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -193,7 +193,7 @@ watch(() => props.participantes, loadAllSelfies, { immediate: true });
 .participante-email {
   margin: 4px 0 0;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--gris-500);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -209,7 +209,7 @@ watch(() => props.participantes, loadAllSelfies, { immediate: true });
 }
 
 .badge-profesor {
-  background: #dbeafe;
+  background: var(--azul-suave);
   color: #1d4ed8;
 }
 

@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue';
-import api from '../../services/api';
+import { api } from '@/services/apiNormalized';
 
 const schoolYears = ref([]);
 const loading = ref(true);
@@ -35,7 +35,7 @@ const formatDate = (dateString) => {
 const fetchData = async () => {
   loading.value = true;
   try {
-    const res = await api.get('/school-years', { params: { page: currentPage.value } });
+    const res = await api.get('/school-years', { silencioso: true, params: { page: currentPage.value } });
     schoolYears.value = res.data.data || res.data;
     if (res.data.meta) {
       currentPage.value = res.data.meta.current_page || 1;
@@ -79,9 +79,9 @@ const saveItem = async () => {
     else data.grade_order = parseInt(data.grade_order, 10);
 
     if (editingItem.value) {
-      await api.put(`/school-years/${editingItem.value.id}`, data);
+      await api.put(`/school-years/${editingItem.value.id}`, data, { silencioso: true });
     } else {
-      await api.post('/school-years', data);
+      await api.post('/school-years', data, { silencioso: true });
     }
     await fetchData();
     closeModal();
@@ -96,7 +96,7 @@ const activateItem = async (id) => {
     return;
   }
   try {
-    await api.put(`/school-years/${id}/activate`);
+    await api.put(`/school-years/${id}/activate`, {}, { silencioso: true });
     await fetchData();
   } catch (e) {
     // El año actual tiene cursos sin cerrar: se muestra el aviso y se pide
@@ -104,7 +104,7 @@ const activateItem = async (id) => {
     if (e.response?.status === 409 && e.response?.data?.data?.requiere_confirmacion) {
       if (window.confirm(`${e.response.data.message}\n\n¿Activar de todos modos?`)) {
         try {
-          await api.put(`/school-years/${id}/activate`, { confirmar: true });
+          await api.put(`/school-years/${id}/activate`, { confirmar: true }, { silencioso: true });
           await fetchData();
         } catch (e2) {
           error.value = e2.response?.data?.message || 'Error al activar';
@@ -119,7 +119,7 @@ const activateItem = async (id) => {
 const deleteItem = async (id) => {
   if (!confirm('¿Eliminar este año lectivo?')) return;
   try {
-    await api.delete(`/school-years/${id}`);
+    await api.delete(`/school-years/${id}`, { silencioso: true });
     await fetchData();
   } catch (e) {
     error.value = e.response?.data?.message || 'Error al eliminar';
@@ -271,73 +271,73 @@ onMounted(fetchData);
 <style scoped>
 .school-years-view { padding: 20px; }
 .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-.loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 40px 0; color: #6b7280; }
-.loading-spinner { width: 20px; height: 20px; border: 3px solid #e5e7eb; border-top-color: #7c3aed; border-radius: 50%; animation: spin 0.7s linear infinite; }
+.loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 40px 0; color: var(--gris-500); }
+.loading-spinner { width: 20px; height: 20px; border: 3px solid var(--gris-200); border-top-color: var(--morado); border-radius: 50%; animation: spin 0.7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.error-message { text-align: center; padding: 32px 16px; border: 1px solid #fecaca; border-radius: 8px; margin: 16px 0; color: #dc2626; background: #fef2f2; }
+.error-message { text-align: center; padding: 32px 16px; border: 1px solid var(--rojo-borde); border-radius: 8px; margin: 16px 0; color: var(--rojo); background: var(--rojo-claro); }
 
 /* Tabla */
 .data-table { width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-.data-table th { background: #f9fafb; padding: 12px 16px; text-align: left; font-size: 13px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e5e7eb; }
-.data-table td { padding: 10px 16px; border-bottom: 1px solid #f3f4f6; font-size: 14px; color: #374151; }
-.data-table tr:hover { background: #f9fafb; }
+.data-table th { background: var(--gris-50); padding: 12px 16px; text-align: left; font-size: 13px; font-weight: 600; color: var(--gris-500); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid var(--gris-200); }
+.data-table td { padding: 10px 16px; border-bottom: 1px solid var(--gris-100); font-size: 14px; color: var(--gris-700); }
+.data-table tr:hover { background: var(--gris-50); }
 .data-table tr:last-child td { border-bottom: none; }
-.row-active { background: #f0fdf4 !important; }
-.order-cell { font-weight: 600; color: #6b7280; text-align: center; width: 60px; }
+.row-active { background: var(--verde-claro) !important; }
+.order-cell { font-weight: 600; color: var(--gris-500); text-align: center; width: 60px; }
 .name-cell { font-weight: 500; }
 
 /* Badges */
 .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 12px; font-weight: 500; }
-.badge-success { background: #dcfce7; color: #166534; }
-.badge-secondary { background: #f3f4f6; color: #6b7280; }
-.active-badge { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; background: #dcfce7; color: #166534; }
+.badge-success { background: var(--verde-suave); color: var(--verde-oscuro); }
+.badge-secondary { background: var(--gris-100); color: var(--gris-500); }
+.active-badge { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; background: var(--verde-suave); color: var(--verde-oscuro); }
 
 /* Botones */
 .btn-sm { padding: 4px 10px; font-size: 12px; margin-right: 4px; border: none; border-radius: 4px; cursor: pointer; }
-.btn-primary { background: #7c3aed; color: white; }
+.btn-primary { background: var(--morado); color: white; }
 .btn-primary:hover { background: #6d28d9; }
-.btn-danger { background: #ef4444; color: white; }
-.btn-danger:hover { background: #dc2626; }
+.btn-danger { background: var(--rojo-medio); color: white; }
+.btn-danger:hover { background: var(--rojo); }
 .btn-activate { background: #22c55e; color: white; }
 .btn-activate:hover { background: #16a34a; }
 
 /* Modal */
 .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; z-index: 1000; }
 .modal { background: white; border-radius: 12px; width: 500px; max-width: 90vw; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
-.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid #e5e7eb; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid var(--gris-200); }
 .modal-header h3 { margin: 0; font-size: 18px; }
-.close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: #6b7280; }
+.close-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--gris-500); }
 .modal-body { padding: 20px; }
-.modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 20px; border-top: 1px solid #e5e7eb; }
+.modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 20px; border-top: 1px solid var(--gris-200); }
 .form-group { margin-bottom: 16px; }
-.form-group label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 500; color: #374151; }
+.form-group label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 500; color: var(--gris-700); }
 .form-group input[type="text"],
 .form-group input[type="date"],
-.form-group input[type="number"] { width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
-.form-group input:focus { outline: none; border-color: #7c3aed; box-shadow: 0 0 0 2px rgba(124,58,237,0.1); }
+.form-group input[type="number"] { width: 100%; padding: 8px 12px; border: 1px solid var(--gris-300); border-radius: 6px; font-size: 14px; }
+.form-group input:focus { outline: none; border-color: var(--morado); box-shadow: 0 0 0 2px rgba(124,58,237,0.1); }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.form-help { display: block; margin-top: 4px; font-size: 12px; color: #6b7280; }
+.form-help { display: block; margin-top: 4px; font-size: 12px; color: var(--gris-500); }
 .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
-.btn-cancel { padding: 8px 16px; background: #f3f4f6; border: 1px solid #d1d5db; border-radius: 6px; cursor: pointer; }
-.btn-cancel:hover { background: #e5e7eb; }
+.btn-cancel { padding: 8px 16px; background: var(--gris-100); border: 1px solid var(--gris-300); border-radius: 6px; cursor: pointer; }
+.btn-cancel:hover { background: var(--gris-200); }
 
 /* Paginación */
 .pagination-container { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 20px; padding: 16px 0; }
-.pagination-info { font-size: 14px; color: #6b7280; }
+.pagination-info { font-size: 14px; color: var(--gris-500); }
 .pagination-controls { display: flex; align-items: center; gap: 4px; }
-.btn-pagination { min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid #d1d5db; background: white; color: #374151; border-radius: 6px; font-size: 14px; cursor: pointer; transition: all 0.15s ease; display: flex; align-items: center; justify-content: center; }
-.btn-pagination:hover:not(.disabled):not(.active) { background: #f3f4f6; border-color: #9ca3af; }
-.btn-pagination.active { background: #7c3aed; color: white; border-color: #7c3aed; }
+.btn-pagination { min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid var(--gris-300); background: white; color: var(--gris-700); border-radius: 6px; font-size: 14px; cursor: pointer; transition: all 0.15s ease; display: flex; align-items: center; justify-content: center; }
+.btn-pagination:hover:not(.disabled):not(.active) { background: var(--gris-100); border-color: var(--gris-400); }
+.btn-pagination.active { background: var(--morado); color: white; border-color: var(--morado); }
 .btn-pagination.disabled { opacity: 0.4; cursor: not-allowed; }
-.pagination-ellipsis { padding: 0 4px; color: #9ca3af; font-size: 14px; }
+.pagination-ellipsis { padding: 0 4px; color: var(--gris-400); font-size: 14px; }
 
 /* Paginación */
 .pagination-container { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 20px; padding: 16px 0; }
-.pagination-info { font-size: 14px; color: #6b7280; }
+.pagination-info { font-size: 14px; color: var(--gris-500); }
 .pagination-controls { display: flex; align-items: center; gap: 4px; }
-.btn-pagination { min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid #d1d5db; background: white; color: #374151; border-radius: 6px; font-size: 14px; cursor: pointer; transition: all 0.15s ease; display: flex; align-items: center; justify-content: center; }
-.btn-pagination:hover:not(.disabled):not(.active) { background: #f3f4f6; border-color: #9ca3af; }
-.btn-pagination.active { background: #7c3aed; color: white; border-color: #7c3aed; }
+.btn-pagination { min-width: 36px; height: 36px; padding: 0 8px; border: 1px solid var(--gris-300); background: white; color: var(--gris-700); border-radius: 6px; font-size: 14px; cursor: pointer; transition: all 0.15s ease; display: flex; align-items: center; justify-content: center; }
+.btn-pagination:hover:not(.disabled):not(.active) { background: var(--gris-100); border-color: var(--gris-400); }
+.btn-pagination.active { background: var(--morado); color: white; border-color: var(--morado); }
 .btn-pagination.disabled { opacity: 0.4; cursor: not-allowed; }
-.pagination-ellipsis { padding: 0 4px; color: #9ca3af; font-size: 14px; }
+.pagination-ellipsis { padding: 0 4px; color: var(--gris-400); font-size: 14px; }
 </style>

@@ -1,10 +1,9 @@
 <script setup>
 import { ref, onMounted, computed } from 'vue';
-import { useRoute } from 'vue-router';
+
 import { useAuth } from '@/composables/useAuth';
 import { apiNormalized } from '@/services/apiNormalized';
 
-const route = useRoute();
 const { user } = useAuth();
 
 // Props
@@ -21,11 +20,6 @@ const courses = ref([]);
 const error = ref('');
 const canViewGrades = ref(false);
 const showParciales = ref({}); // Track which parciales are expanded
-
-// Determinar si es el propio estudiante
-const isOwnProfile = computed(() => {
-  return user.value?.id === props.studentId;
-});
 
 // Cargar historial académico
 const loadHistory = async () => {
@@ -204,8 +198,8 @@ onMounted(() => {
 .spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid #e5e7eb;
-  border-top-color: #3b82f6;
+  border: 3px solid var(--gris-200);
+  border-top-color: var(--azul);
   border-radius: 50%;
   animation: spin 1s linear infinite;
   margin: 0 auto 16px;
@@ -221,7 +215,7 @@ onMounted(() => {
 }
 
 .btn-retry {
-  background: #3b82f6;
+  background: var(--azul);
   color: white;
   border: none;
   padding: 8px 16px;
@@ -241,12 +235,12 @@ onMounted(() => {
 .year-title {
   font-size: 14px;
   font-weight: 600;
-  color: #6b7280;
+  color: var(--gris-500);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 12px;
   padding-bottom: 8px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--gris-200);
 }
 
 .courses-list {
@@ -261,7 +255,7 @@ onMounted(() => {
   padding: 16px;
   background: white;
   border-radius: 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--gris-200);
   flex-wrap: wrap;
   gap: 12px;
 }
@@ -274,13 +268,13 @@ onMounted(() => {
 .course-subject {
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--gris-800);
   margin: 0 0 4px;
 }
 
 .course-section {
   font-size: 14px;
-  color: #6b7280;
+  color: var(--gris-500);
   margin: 0;
 }
 
@@ -302,7 +296,7 @@ onMounted(() => {
 }
 
 .status-failed {
-  background: #fee2e2;
+  background: var(--rojo-suave);
   color: #991b1b;
 }
 
@@ -312,13 +306,13 @@ onMounted(() => {
 }
 
 .status-withdrawn {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--ambar-suave);
+  color: var(--ambar-oscuro);
 }
 
 .status-active {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--azul-suave);
+  color: var(--azul-oscuro);
 }
 
 .course-grade {
@@ -331,12 +325,12 @@ onMounted(() => {
 .grade-value {
   font-size: 24px;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--gris-800);
 }
 
 .grade-label {
   font-size: 11px;
-  color: #6b7280;
+  color: var(--gris-500);
   text-transform: uppercase;
 }
 
@@ -349,13 +343,13 @@ onMounted(() => {
 
 .date-label {
   font-size: 11px;
-  color: #6b7280;
+  color: var(--gris-500);
   text-transform: uppercase;
 }
 
 .date-value {
   font-size: 14px;
-  color: #374151;
+  color: var(--gris-700);
 }
 
 /* Parciales Section */
@@ -363,7 +357,7 @@ onMounted(() => {
   width: 100%;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px dashed #e5e7eb;
+  border-top: 1px dashed var(--gris-200);
 }
 
 .parciales-toggle {
@@ -371,7 +365,7 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  color: #3b82f6;
+  color: var(--azul);
   font-size: 13px;
   font-weight: 500;
 }
@@ -391,7 +385,7 @@ onMounted(() => {
 .parciales-list {
   margin-top: 12px;
   padding: 12px;
-  background: #f9fafb;
+  background: var(--gris-50);
   border-radius: 8px;
 }
 
@@ -400,7 +394,7 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   padding: 8px 0;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--gris-200);
 }
 
 .parcial-item:last-child {
@@ -409,17 +403,17 @@ onMounted(() => {
 
 .parcial-nombre {
   font-weight: 500;
-  color: #374151;
+  color: var(--gris-700);
 }
 
 .parcial-nota {
   font-weight: 600;
-  color: #1f2937;
+  color: var(--gris-800);
 }
 
 .parcial-porcentaje {
   font-weight: 400;
-  color: #6b7280;
+  color: var(--gris-500);
   margin-left: 4px;
   font-size: 12px;
 }
@@ -432,7 +426,7 @@ onMounted(() => {
 
 .parcial-empty {
   font-weight: 400;
-  color: #9ca3af;
+  color: var(--gris-400);
   font-style: italic;
 }
 

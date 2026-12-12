@@ -3,7 +3,6 @@ import { ref, watch, computed } from 'vue';
 import { useNotas } from '@/composables/notas/useNotas';
 import { useMisNotas } from '@/composables/notas/useMisNotas';
 import { useParciales } from '@/composables/useParciales';
-import api from '@/services/api';
 import ConfigParcialesModal from '@/views/teacher/components/modals/ConfigParcialesModal.vue';
 import { getParamIcon } from '@/utils/formatters';
 
@@ -366,7 +365,7 @@ const showConfigParcial = ref(false);
 <style scoped>
 /* Nota final para estudiante */
 .nota-final-card {
-  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  background: linear-gradient(135deg, var(--azul) 0%, #1d4ed8 100%);
   color: white;
   padding: 24px;
   border-radius: 12px;
@@ -417,7 +416,7 @@ const showConfigParcial = ref(false);
   margin-left: auto;
   font-size: 20px;
   font-weight: 700;
-  color: #3b82f6;
+  color: var(--azul);
 }
 
 .parcial-porcentaje {
@@ -491,12 +490,12 @@ const showConfigParcial = ref(false);
 }
 
 .grade-items-table .total-row {
-  background: #f0fdf4;
+  background: var(--verde-claro);
 }
 
 .grade-items-table .total-row td {
   font-weight: 600;
-  color: #166534;
+  color: var(--verde-oscuro);
 }
 
 .calificacion-calculada {
@@ -504,9 +503,9 @@ const showConfigParcial = ref(false);
   align-items: center;
   gap: 8px;
   padding: 12px 16px;
-  background: #eff6ff;
+  background: var(--azul-claro);
   border-radius: 8px;
-  color: #1e40af;
+  color: var(--azul-oscuro);
   font-size: 14px;
 }
 

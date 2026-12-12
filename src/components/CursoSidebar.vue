@@ -114,7 +114,7 @@ const irA = (tipo, id, moduloId) => {
   bottom: 0;
   width: var(--sidebar-ancho);
   background: #ffffff;
-  border-right: 1px solid #e5e7eb;
+  border-right: 1px solid var(--gris-200);
   display: flex;
   flex-direction: column;
   padding: 16px 12px 12px;
@@ -149,7 +149,7 @@ const irA = (tipo, id, moduloId) => {
   border-left: 3px solid transparent;
   border-radius: 8px;
   background: none;
-  color: #374151;
+  color: var(--gris-700);
   text-decoration: none;
   text-align: left;
   font: inherit;
@@ -160,8 +160,8 @@ const irA = (tipo, id, moduloId) => {
 }
 
 .opcion:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--gris-100);
+  color: var(--gris-900);
 }
 
 .opcion.activa {
@@ -184,8 +184,8 @@ const irA = (tipo, id, moduloId) => {
   height: 22px;
   line-height: 22px;
   border-radius: 50%;
-  background: #e5e7eb;
-  color: #374151;
+  background: var(--gris-200);
+  color: var(--gris-700);
   font-size: 12px;
   font-weight: 700;
 }
@@ -204,7 +204,7 @@ const irA = (tipo, id, moduloId) => {
 }
 
 .volver {
-  color: #4b5563;
+  color: var(--gris-600);
   font-size: 13px;
 }
 
@@ -216,13 +216,13 @@ const irA = (tipo, id, moduloId) => {
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  color: #111827;
+  color: var(--gris-900);
 }
 
 .curso-subtitulo {
   margin: 2px 0 0;
   font-size: 12px;
-  color: #4b5563;
+  color: var(--gris-600);
 }
 
 .grupo-titulo {
@@ -232,12 +232,12 @@ const irA = (tipo, id, moduloId) => {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #6b7280;
+  color: var(--gris-500);
 }
 
 .grupo-separador {
   border: 0;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--gris-200);
   margin: 10px 6px 0;
 }
 
@@ -245,21 +245,21 @@ const irA = (tipo, id, moduloId) => {
   margin: 0;
   padding: 4px 12px;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--gris-500);
 }
 
 /* Tareas debajo de cada módulo */
 .sublista {
   margin: 2px 0 6px 23px;
   padding-left: 10px;
-  border-left: 1px solid #e5e7eb;
+  border-left: 1px solid var(--gris-200);
 }
 
 .subopcion {
   display: block;
   padding: 5px 8px;
   border-radius: 6px;
-  color: #4b5563;
+  color: var(--gris-600);
   font-size: 13px;
   text-decoration: none;
   overflow: hidden;
@@ -268,8 +268,8 @@ const irA = (tipo, id, moduloId) => {
 }
 
 .subopcion:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--gris-100);
+  color: var(--gris-900);
 }
 
 .opcion:focus-visible,
@@ -285,18 +285,18 @@ const irA = (tipo, id, moduloId) => {
   gap: 10px;
   margin-top: 8px;
   padding: 9px 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--gris-200);
   border-radius: 8px;
-  background: #f9fafb;
-  color: #4b5563;
+  background: var(--gris-50);
+  color: var(--gris-600);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 }
 
 .boton-contraer:hover {
-  background: #f3f4f6;
-  color: #111827;
+  background: var(--gris-100);
+  color: var(--gris-900);
 }
 
 .boton-contraer-icono {

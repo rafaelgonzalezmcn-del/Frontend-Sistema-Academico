@@ -3,10 +3,10 @@ import { useAuth } from '../composables/useAuth';
 import Login from '../views/Login.vue';
 import AdminDashboard from '../views/AdminDashboard.vue';
 import TeacherDashboard from '../views/teacher/TeacherDashboard.vue';
-import MateriaProfesor from '../views/teacher/MateriaProfesor.vue';
+import AulaCurso from '../views/aula/AulaCurso.vue';
 import VerEntregasTarea from '../views/teacher/VerEntregasTarea.vue';
 import DashboardEstudiante from '../views/student/DashboardEstudiante.vue';
-import MateriaEstudiante from '../views/student/MateriaEstudiante.vue';
+import { apiNormalized } from '../services/apiNormalized';
 import Profile from '../views/Profile.vue';
 import Users from '../views/admin/Users.vue';
 import SchoolYears from '../views/admin/SchoolYears.vue';
@@ -40,17 +40,19 @@ const routes = [
     meta: { requiresAuth: true, requiresTeacher: true }
   },
   {
+    // Ruta anterior (por materia + ?section=): lleva al aula del curso
     path: '/profesor/materia/:id',
     name: 'MateriaProfesor',
-    component: MateriaProfesor,
+    component: AulaCurso,
+    beforeEnter: (to) => irAlCurso(to, 'profesor'),
     meta: { requiresAuth: true, requiresTeacher: true }
   },
   {
-    // Aula de un curso (materia + sección). Es la ruta que usa el panel del profesor.
+    // Aula de un curso (materia + sección). La misma vista sirve al estudiante.
     path: '/profesor/curso/:cursoId',
     name: 'CursoProfesor',
-    component: MateriaProfesor,
-    meta: { requiresAuth: true, requiresTeacher: true }
+    component: AulaCurso,
+    meta: { requiresAuth: true, requiresTeacher: true, aula: true }
   },
   {
     path: '/profesor/curso/:cursoId/tarea/:tareaId',
@@ -71,9 +73,18 @@ const routes = [
     meta: { requiresAuth: true, requiresStudent: true }
   },
   {
+    // Aula del curso para el estudiante (misma vista que el profesor)
+    path: '/estudiante/curso/:cursoId',
+    name: 'CursoEstudiante',
+    component: AulaCurso,
+    meta: { requiresAuth: true, requiresStudent: true, aula: true }
+  },
+  {
+    // Ruta anterior (por materia): lleva al aula del curso
     path: '/estudiante/materia/:id',
     name: 'MateriaEstudiante',
-    component: MateriaEstudiante,
+    component: AulaCurso,
+    beforeEnter: (to) => irAlCurso(to, 'estudiante'),
     meta: { requiresAuth: true, requiresStudent: true }
   },
   {
@@ -161,6 +172,32 @@ const routes = [
     meta: { requiresAuth: true, requiresAdmin: true }
   }
 ];
+
+/**
+ * Rutas anteriores del aula (/profesor/materia/:id?section= y
+ * /estudiante/materia/:id): se busca el curso y se redirige a la ruta nueva
+ * por curso. Así siguen funcionando los enlaces guardados (hallazgo AR-2).
+ */
+async function irAlCurso(to, rol) {
+  const materiaId = Number(to.params.id);
+  try {
+    if (rol === 'estudiante') {
+      const respuesta = await apiNormalized.get('/my-subjects-student');
+      const materia = (respuesta.data || []).find(m => Number(m.id) === materiaId);
+      if (materia?.curso_id) return `/estudiante/curso/${materia.curso_id}`;
+    } else {
+      const seccion = to.query.section ? Number(to.query.section) : null;
+      const respuesta = await apiNormalized.get(`/materias/${materiaId}/modulos`, {
+        params: seccion ? { section_id: seccion } : {}
+      });
+      const cursoId = respuesta.meta?.curso?.id;
+      if (cursoId) return `/profesor/curso/${cursoId}`;
+    }
+  } catch {
+    // Sin acceso o materia inexistente: se vuelve al panel
+  }
+  return rol === 'estudiante' ? '/estudiante' : '/profesor';
+}
 
 const router = createRouter({
   history: createWebHistory(),

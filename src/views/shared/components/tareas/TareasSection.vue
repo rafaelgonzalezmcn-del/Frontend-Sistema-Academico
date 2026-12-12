@@ -3,7 +3,7 @@ import { ref, onMounted, computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useTareas } from '@/composables/tareas/useTareas';
 import { useParciales } from '@/composables/useParciales';
-import api from '@/services/api';
+import { api } from '@/services/apiNormalized';
 import { apiNormalized } from '@/services/apiNormalized';
 import { formatFecha, formatFileSize, getEstadoColor, formatearRetraso } from '@/utils/formatters';
 import SubirEntrega from '@/components/entregas/SubirEntrega.vue';
@@ -86,9 +86,7 @@ const openSelectedTarea = async () => {
   }
 };
 
-onMounted(async () => {
-  await fetchAllTareas();
-});
+// (las tareas se cargan una sola vez, en el onMounted del final del script)
 
 // Observar cambios en la tarea seleccionada
 watch(() => props.tareaIdSeleccionada, (newTareaId) => {
@@ -111,7 +109,7 @@ const handleEditParcialChange = async () => {
   parametrosEdicion.value = [];
   if (editingTareaData.value.parcial_id) {
     try {
-      const response = await api.get(`/parciales/${editingTareaData.value.parcial_id}/parametros`);
+      const response = await api.get(`/parciales/${editingTareaData.value.parcial_id}/parametros`, { silencioso: true });
       parametrosEdicion.value = response.data.data || [];
     } catch (e) {
       console.error('Error cargando parámetros para edición:', e);
@@ -491,12 +489,12 @@ onMounted(async () => {
 }
 
 .estado-badge.pendiente {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--ambar-suave);
+  color: var(--ambar-oscuro);
 }
 
 .estado-badge.vencida {
-  background: #fee2e2;
+  background: var(--rojo-suave);
   color: #991b1b;
 }
 
@@ -511,12 +509,12 @@ onMounted(async () => {
   gap: 8px;
   margin: 8px 0;
   font-size: 0.9rem;
-  color: #374151;
+  color: var(--gris-700);
   cursor: pointer;
 }
 
 .archivo-link {
-  color: #3b82f6;
+  color: var(--azul);
   text-decoration: underline;
   cursor: pointer;
   font-size: 14px;
@@ -552,25 +550,25 @@ onMounted(async () => {
 }
 
 .btn-action.edit {
-  background: #eff6ff;
+  background: var(--azul-claro);
   color: #1d4ed8;
 }
 
 .btn-action.edit:hover {
-  background: #dbeafe;
+  background: var(--azul-suave);
 }
 
 .btn-action.delete {
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--rojo-claro);
+  color: var(--rojo);
 }
 
 .btn-action.delete:hover {
-  background: #fee2e2;
+  background: var(--rojo-suave);
 }
 
 .btn-action.primary {
-  background: #3b82f6;
+  background: var(--azul);
   color: white;
 }
 
@@ -581,7 +579,7 @@ onMounted(async () => {
 /* Retroalimentación */
 .tarea-retroalimentacion {
   margin: 16px 20px 20px;
-  background: linear-gradient(135deg, #fef3c7 0%, #fef9c3 100%);
+  background: linear-gradient(135deg, var(--ambar-suave) 0%, #fef9c3 100%);
   border: 1px solid #fcd34d;
   border-radius: 10px;
   overflow: hidden;
@@ -602,7 +600,7 @@ onMounted(async () => {
 
 .retro-titulo {
   font-weight: 600;
-  color: #92400e;
+  color: var(--ambar-oscuro);
   font-size: 14px;
 }
 
@@ -619,7 +617,7 @@ onMounted(async () => {
 
 .nota-label {
   font-weight: 500;
-  color: #92400e;
+  color: var(--ambar-oscuro);
   font-size: 14px;
 }
 
@@ -631,12 +629,12 @@ onMounted(async () => {
 }
 
 .nota-valor.aprobado {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--verde-suave);
+  color: var(--verde-oscuro);
 }
 
 .nota-valor.reprobado {
-  background: #fee2e2;
+  background: var(--rojo-suave);
   color: #991b1b;
 }
 
@@ -648,7 +646,7 @@ onMounted(async () => {
 .observacion-label {
   display: block;
   font-weight: 500;
-  color: #92400e;
+  color: var(--ambar-oscuro);
   font-size: 13px;
   margin-bottom: 6px;
 }

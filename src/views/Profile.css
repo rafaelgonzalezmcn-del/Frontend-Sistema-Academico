@@ -1,0 +1,485 @@
+/*
+ * Estilos de Profile.vue (solo se aplican a esa vista: scoped).
+ * Diciembre de 2026: se pasaron a este archivo para que la vista quede
+ * corta y sea más fácil de leer (hallazgo AR-3).
+ */
+
+/* ==================== LAYOUT ==================== */
+.profile-view {
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.page-header {
+  margin-bottom: 30px;
+  width: 100%;
+  max-width: 800px;
+}
+
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-container {
+  width: 100%;
+  max-width: 800px;
+}
+
+/* ==================== HEADER ==================== */
+.btn-back {
+  background: var(--gris-100);
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--gris-700);
+  transition: background 0.2s;
+}
+
+.btn-back:hover {
+  background: var(--gris-200);
+}
+
+.page-header h2 {
+  margin: 0;
+  color: #2c3e50;
+}
+
+/* ==================== CARD ==================== */
+.profile-card {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  overflow: hidden;
+}
+
+.profile-header {
+  background: linear-gradient(135deg, #42b883 0%, #3aa876 100%);
+  padding: 30px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.user-info h3 {
+  margin: 0 0 8px;
+  color: white;
+  font-size: 24px;
+}
+
+.role-badge {
+  background: rgba(255,255,255,0.2);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  text-transform: capitalize;
+}
+
+/* ==================== AVATAR ==================== */
+.avatar-container {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 80px;
+  height: 80px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: bold;
+  color: white;
+}
+
+.avatar-img {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid rgba(255,255,255,0.3);
+}
+
+.avatar-upload-btn {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  transition: transform 0.2s;
+}
+
+.avatar-upload-btn:hover {
+  transform: scale(1.1);
+}
+
+.avatar-delete-btn {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  background: var(--rojo-medio);
+  border: none;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  transition: transform 0.2s;
+}
+
+.avatar-delete-btn:hover {
+  transform: scale(1.1);
+  background: var(--rojo);
+}
+
+/* ==================== FORMULARIO ==================== */
+.profile-form {
+  padding: 30px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gris-700);
+}
+
+.form-group input {
+  padding: 10px 12px;
+  border: 1px solid var(--gris-300);
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: #42b883;
+  box-shadow: 0 0 0 3px rgba(66, 184, 131, 0.1);
+}
+
+.form-group input:disabled {
+  background: var(--gris-50);
+  color: var(--gris-500);
+}
+
+/* ==================== MENSAJES ==================== */
+.message {
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.error-message {
+  background: var(--rojo-claro);
+  color: var(--rojo);
+  border: 1px solid var(--rojo-borde);
+}
+
+.success-message {
+  background: var(--verde-claro);
+  color: #16a34a;
+  border: 1px solid var(--verde-borde);
+}
+
+/* ==================== DIVISOR ==================== */
+.divider {
+  text-align: center;
+  margin: 24px 0;
+  position: relative;
+}
+
+.divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #eee;
+}
+
+.divider span {
+  background: white;
+  padding: 0 16px;
+  color: #666;
+  font-size: 14px;
+  position: relative;
+}
+
+/* ==================== PASSWORD ==================== */
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrapper input {
+  padding-right: 45px;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0;
+  display: flex;
+  color: #666;
+}
+
+.toggle-password:hover {
+  color: #333;
+}
+
+/* ==================== BOTONES ==================== */
+.form-actions {
+  margin-top: 30px;
+  text-align: right;
+}
+
+.btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+}
+
+.btn-primary {
+  background: #42b883;
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #3aa876;
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: white;
+  color: var(--gris-500);
+  border: 1px solid var(--gris-300);
+}
+
+.btn-secondary:hover {
+  background: var(--gris-100);
+}
+
+.btn-danger {
+  background: var(--rojo-medio);
+  color: white;
+}
+
+.btn-danger:hover {
+  background: var(--rojo);
+}
+
+/* ==================== LOADING ==================== */
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: var(--gris-500);
+}
+
+/* ==================== MODALES ==================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+/* Cropper Modal */
+.cropper-modal {
+  background: white;
+  border-radius: 16px;
+  width: 90%;
+  max-width: 500px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.cropper-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--gris-200);
+}
+
+.cropper-header h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--gris-800);
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  color: var(--gris-500);
+  cursor: pointer;
+}
+
+.cropper-body {
+  padding: 20px;
+}
+
+.cropper-wrapper {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  background: var(--gris-100);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cropper-image {
+  position: absolute;
+  max-width: 100%;
+  max-height: 100%;
+  /* Estilos se setean desde JS */
+}
+
+.cropper-circle {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border: 3px dashed rgba(59, 130, 246, 0.7);
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.3);
+}
+
+.cropper-instructions {
+  margin-top: 16px;
+  text-align: center;
+  color: var(--gris-500);
+  font-size: 13px;
+}
+
+.cropper-instructions p {
+  margin: 4px 0;
+}
+
+.cropper-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 1px solid var(--gris-200);
+  background: var(--gris-50);
+  border-radius: 0 0 16px 16px;
+}
+
+/* Confirm Dialog */
+.confirm-dialog {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  width: 90%;
+  max-width: 350px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.confirm-dialog h3 {
+  margin: 0 0 12px;
+  color: var(--gris-800);
+}
+
+.confirm-dialog p {
+  margin: 0 0 20px;
+  color: var(--gris-500);
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+
+/* ==================== HISTORIAL ==================== */
+.history-section {
+  margin-top: 30px;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--gris-800);
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--gris-200);
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 600px) {
+  .profile-view {
+    padding: 16px;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .profile-header {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .user-info {
+    width: 100%;
+  }
+}

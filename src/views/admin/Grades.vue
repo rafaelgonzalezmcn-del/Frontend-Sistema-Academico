@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue';
-import api from '../../services/api';
+import { api } from '@/services/apiNormalized';
 
 const grades = ref([]);
 const loading = ref(true);
@@ -16,7 +16,7 @@ const form = ref({
 const fetchData = async () => {
   loading.value = true;
   try {
-    const gradesRes = await api.get('/grades');
+    const gradesRes = await api.get('/grades', { silencioso: true });
     grades.value = gradesRes.data.data || gradesRes.data;
   } catch (e) {
     error.value = 'Error al cargar grados';
@@ -47,9 +47,9 @@ const saveItem = async () => {
     }
 
     if (editingItem.value) {
-      await api.put(`/grades/${editingItem.value.id}`, data);
+      await api.put(`/grades/${editingItem.value.id}`, data, { silencioso: true });
     } else {
-      await api.post('/grades', data);
+      await api.post('/grades', data, { silencioso: true });
     }
     await fetchData();
     closeModal();
@@ -61,7 +61,7 @@ const saveItem = async () => {
 const deleteItem = async (id) => {
   if (!confirm('¿Eliminar este grado?')) return;
   try {
-    await api.delete(`/grades/${id}`);
+    await api.delete(`/grades/${id}`, { silencioso: true });
     await fetchData();
   } catch (e) {
     error.value = e.response?.data?.message || 'Error al eliminar';

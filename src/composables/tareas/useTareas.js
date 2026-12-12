@@ -1,5 +1,5 @@
 import { ref, computed, watch } from 'vue';
-import api from '@/services/api';
+import { api } from '@/services/apiNormalized';
 import { getData, getListData } from '@/utils/responseHelper';
 import { useEntregas } from '@/composables/useEntregas';
 import { useParciales } from '@/composables/useParciales';
@@ -44,7 +44,7 @@ export function useTareas(modulos) {
   // Métodos
   const fetchTareas = async (moduloId) => {
     try {
-      const response = await api.get(`/modulos/${moduloId}/tareas`);
+      const response = await api.get(`/modulos/${moduloId}/tareas`, { silencioso: true });
       // Compatible con ambos formatos (antiguo y nuevo)
       tareas.value[moduloId] = getListData(response);
     } catch (e) {
@@ -53,36 +53,49 @@ export function useTareas(modulos) {
     }
   };
 
+  /**
+   * Carga las tareas de todos los módulos.
+   * Hallazgo AR-1: si los módulos pertenecen a un curso, se piden todos con
+   * sus tareas en UNA petición (GET /cursos/{id}/modulos), que ya trae la
+   * entrega del estudiante o el resumen de entregas del profesor. Antes se
+   * hacía una petición por módulo y otra por cada tarea.
+   */
   const fetchAllTareas = async () => {
     if (!modulos.value || modulos.value.length === 0) return;
     loadingTareas.value = true;
     try {
+      const cursoId = modulos.value[0]?.curso_id;
+      if (cursoId) {
+        const response = await api.get(`/cursos/${cursoId}/modulos`, { silencioso: true });
+        const nuevas = {};
+        for (const modulo of getListData(response)) {
+          nuevas[modulo.id] = (modulo.tareas || []).map(tarea => ({
+            ...tarea,
+            resumen: tarea.resumen_entregas || null,
+          }));
+        }
+        tareas.value = nuevas;
+        return;
+      }
+
+      // Módulos sin curso (no debería pasar): forma anterior, por módulo y por tarea
       for (const modulo of modulos.value) {
         await fetchTareas(modulo.id);
       }
-      
-      // Obtener entregas con mi_entrega incluida
       const resultados = await fetchAllEntregasResumen(tareas.value);
-      
-      // Asignar mi_entrega a cada tarea
       for (const [tareaId, data] of Object.entries(resultados)) {
-        // Buscar la tarea en todas las listas por modulo
         for (const moduloId in tareas.value) {
-          const tareaIndex = tareas.value[moduloId].findIndex(t => t.id === Number(tareaId));
-          if (tareaIndex !== -1) {
-            if (data.mi_entrega) {
-              tareas.value[moduloId][tareaIndex].mi_entrega = data.mi_entrega;
-            }
-            if (data.ha_entregado !== undefined) {
-              tareas.value[moduloId][tareaIndex].ha_entregado = data.ha_entregado;
-            }
-            if (data.resumen) {
-              tareas.value[moduloId][tareaIndex].resumen = data.resumen;
-            }
+          const tarea = tareas.value[moduloId].find(t => t.id === Number(tareaId));
+          if (tarea) {
+            if (data.mi_entrega) tarea.mi_entrega = data.mi_entrega;
+            if (data.ha_entregado !== undefined) tarea.ha_entregado = data.ha_entregado;
+            if (data.resumen) tarea.resumen = data.resumen;
             break;
           }
         }
       }
+    } catch (e) {
+      toast.showFromError(e);
     } finally {
       loadingTareas.value = false;
     }
@@ -112,7 +125,7 @@ export function useTareas(modulos) {
       }
 
       console.log('useTareas createTarea - Enviando POST a /tareas');
-      const response = await api.post('/tareas', formData);
+      const response = await api.post('/tareas', formData, { silencioso: true });
       console.log('useTareas createTarea - Respuesta:', response);
       
       if (!tareas.value[newTareaModuloId.value]) {
@@ -155,7 +168,7 @@ export function useTareas(modulos) {
         formData.append('archivo', editingTareaArchivo.value);
       }
 
-      const response = await api.put(`/tareas/${tareaId}`, formData);
+      const response = await api.put(`/tareas/${tareaId}`, formData, { silencioso: true });
       const moduloId = data.moduloId;
       const index = tareas.value[moduloId].findIndex(t => t.id === tareaId);
       const updatedTarea = getData(response);
@@ -174,7 +187,7 @@ export function useTareas(modulos) {
 
   const deleteTarea = async (tareaId, moduloId) => {
     try {
-      await api.delete(`/tareas/${tareaId}`);
+      await api.delete(`/tareas/${tareaId}`, { silencioso: true });
       tareas.value[moduloId] = tareas.value[moduloId].filter(t => t.id !== tareaId);
     } catch (e) {
       // FASE 1.1: Notificar error al usuario
@@ -206,7 +219,7 @@ export function useTareas(modulos) {
     // Cargar parámetros para edición si hay parcial
     if (tarea.parcial_id) {
       try {
-        const response = await api.get(`/parciales/${tarea.parcial_id}/parametros`);
+        const response = await api.get(`/parciales/${tarea.parcial_id}/parametros`, { silencioso: true });
         parametrosEdicion.value = getListData(response);
       } catch (e) {
         // FASE 1.1: Notificar error al usuario

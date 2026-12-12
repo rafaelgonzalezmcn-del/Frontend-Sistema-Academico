@@ -99,7 +99,7 @@
 
 .sidebar-file:hover {
   background: #e2e8f0;
-  color: #3b82f6;
+  color: var(--azul);
 }
 
 /* Module Card */
@@ -123,7 +123,7 @@
 .module-title {
   font-size: 16px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--gris-800);
   margin: 0;
   display: flex;
   align-items: center;
@@ -136,7 +136,7 @@
 
 .module-description {
   font-size: 13px;
-  color: #6b7280;
+  color: var(--gris-500);
   margin: 6px 0 0;
   font-style: italic;
 }
@@ -144,7 +144,7 @@
 .material-count {
   font-size: 12px;
   font-weight: normal;
-  color: #6b7280;
+  color: var(--gris-500);
 }
 
 .module-actions {
@@ -160,7 +160,7 @@
 .edit-input {
   flex: 1;
   padding: 8px 12px;
-  border: 2px solid #3b82f6;
+  border: 2px solid var(--azul);
   border-radius: 6px;
   font-size: 14px;
   outline: none;
@@ -182,7 +182,7 @@
 }
 
 .btn-icon:hover {
-  background: #f3f4f6;
+  background: var(--gris-100);
 }
 
 .btn-icon.save {
@@ -191,7 +191,7 @@
 
 .btn-icon.cancel,
 .btn-icon.delete {
-  color: #ef4444;
+  color: var(--rojo-medio);
 }
 
 /* Module Content */
@@ -211,7 +211,7 @@
 
 /* Materials List */
 .materials-list {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--gris-200);
   border-radius: 8px;
   margin-bottom: 12px;
   max-height: 200px;
@@ -223,7 +223,7 @@
   justify-content: space-between;
   align-items: flex-start;
   padding: 10px 12px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--gris-200);
   transition: background 0.2s;
 }
 
@@ -232,7 +232,7 @@
 }
 
 .material-item:hover {
-  background: #f9fafb;
+  background: var(--gris-50);
 }
 
 .material-info {
@@ -251,7 +251,7 @@
 
 .material-descripcion {
   font-size: 12px;
-  color: #6b7280;
+  color: var(--gris-500);
   margin-left: 28px;
   font-style: italic;
 }
@@ -262,17 +262,17 @@
 
 .material-name {
   font-size: 13px;
-  color: #374151;
+  color: var(--gris-700);
 }
 
 .material-size {
   font-size: 11px;
-  color: #9ca3af;
+  color: var(--gris-400);
   margin-left: 8px;
 }
 
 .delete-material {
-  color: #ef4444;
+  color: var(--rojo-medio);
   background: none;
   border: none;
   cursor: pointer;
@@ -283,7 +283,7 @@
 .no-materials {
   padding: 20px;
   text-align: center;
-  color: #9ca3af;
+  color: var(--gris-400);
   font-size: 13px;
 }
 
@@ -300,7 +300,7 @@
   width: 100%;
   padding: 10px;
   background: #f0f9ff;
-  border: 1px dashed #3b82f6;
+  border: 1px dashed var(--azul);
   border-radius: 8px;
   color: #0369a1;
   cursor: pointer;
@@ -321,7 +321,7 @@
 /* Add Card */
 .add-card {
   background: transparent;
-  border: 2px dashed #d1d5db;
+  border: 2px dashed var(--gris-300);
   cursor: pointer;
   transition: all 0.2s;
   display: flex;
@@ -331,7 +331,7 @@
 }
 
 .add-card:hover {
-  border-color: #3b82f6;
+  border-color: var(--azul);
   background: #f0f9ff;
 }
 
@@ -341,18 +341,18 @@
 
 .add-icon {
   font-size: 40px;
-  color: #9ca3af;
+  color: var(--gris-400);
   display: block;
 }
 
 .add-text {
-  color: #6b7280;
+  color: var(--gris-500);
   font-size: 14px;
 }
 
 /* Add Form Card */
 .add-form-card {
-  background: #f9fafb;
+  background: var(--gris-50);
 }
 
 .add-form {
@@ -363,7 +363,7 @@
 
 .add-input {
   padding: 12px;
-  border: 2px solid #e5e7eb;
+  border: 2px solid var(--gris-200);
   border-radius: 8px;
   font-size: 14px;
   outline: none;
@@ -377,7 +377,7 @@
 
 .add-textarea {
   padding: 12px;
-  border: 2px solid #e5e7eb;
+  border: 2px solid var(--gris-200);
   border-radius: 8px;
   font-size: 14px;
   outline: none;
@@ -400,7 +400,7 @@
 .tabs-container {
   display: flex;
   gap: 8px;
-  border-bottom: 2px solid #e5e7eb;
+  border-bottom: 2px solid var(--gris-200);
   margin-bottom: 24px;
   padding: 0 24px;
 }
@@ -411,7 +411,7 @@
   border: none;
   font-size: 14px;
   font-weight: 500;
-  color: #6b7280;
+  color: var(--gris-500);
   cursor: pointer;
   border-bottom: 2px solid transparent;
   margin-bottom: -2px;
@@ -419,7 +419,7 @@
 }
 
 .tab-button:hover {
-  color: #374151;
+  color: var(--gris-700);
 }
 
 .tab-button.active {
@@ -438,10 +438,10 @@
 
 .section-title {
   font-size: 20px;
-  color: #374151;
+  color: var(--gris-700);
   margin: 0;
   padding-bottom: 8px;
-  border-bottom: 2px solid #e5e7eb;
+  border-bottom: 2px solid var(--gris-200);
 }
 
 .btn-config {
@@ -513,17 +513,17 @@
 .estudiante-nombre {
   flex: 1;
   font-weight: 500;
-  color: #1f2937;
+  color: var(--gris-800);
 }
 
 .estudiante-email {
-  color: #6b7280;
+  color: var(--gris-500);
   font-size: 13px;
 }
 
 .nota-value {
   font-weight: 600;
-  color: #3b82f6;
+  color: var(--azul);
 }
 
 .notas-estudiante-body {
@@ -553,12 +553,12 @@
 }
 
 .parcial-nota {
-  color: #3b82f6;
+  color: var(--azul);
   font-weight: 500;
 }
 
 .parcial-porcentaje {
-  color: #6b7280;
+  color: var(--gris-500);
   font-size: 13px;
 }
 
@@ -592,12 +592,12 @@
 }
 
 .param-nota {
-  color: #3b82f6;
+  color: var(--azul);
   font-weight: 500;
 }
 
 .param-porcentaje {
-  color: #6b7280;
+  color: var(--gris-500);
   font-size: 13px;
 }
 
@@ -629,7 +629,7 @@
   background: #f0f9ff;
   border-radius: 6px;
   font-size: 13px;
-  color: #374151;
+  color: var(--gris-700);
 }
 
 .calificacion-calculada strong {
@@ -667,7 +667,7 @@
 
 .modal-header h3 {
   margin: 0;
-  color: #1f2937;
+  color: var(--gris-800);
 }
 
 .btn-close {
@@ -675,7 +675,7 @@
   border: none;
   font-size: 20px;
   cursor: pointer;
-  color: #6b7280;
+  color: var(--gris-500);
 }
 
 .modal-body {
@@ -690,7 +690,7 @@
 
 .config-section h4 {
   margin: 0 0 12px 0;
-  color: #374151;
+  color: var(--gris-700);
 }
 
 .config-form {
@@ -741,7 +741,7 @@
 
 .nota-maxima-label {
   font-size: 13px;
-  color: #6b7280;
+  color: var(--gris-500);
 }
 
 .nota-maxima-input {
@@ -800,7 +800,7 @@
 .form-label {
   font-size: 13px;
   font-weight: 500;
-  color: #374151;
+  color: var(--gris-700);
 }
 
 .tarea-input {
@@ -831,11 +831,11 @@
 .modulo-tareas-title {
   margin: 0 0 16px 0;
   font-size: 16px;
-  color: #1f2937;
+  color: var(--gris-800);
 }
 
 .tarea-card {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--gris-200);
   border-radius: 8px;
   padding: 16px;
   margin-bottom: 12px;
@@ -859,18 +859,18 @@
 .tarea-titulo {
   margin: 0 0 4px 0;
   font-size: 15px;
-  color: #1f2937;
+  color: var(--gris-800);
 }
 
 .tarea-descripcion {
   margin: 0 0 8px 0;
   font-size: 13px;
-  color: #6b7280;
+  color: var(--gris-500);
 }
 
 .tarea-fecha {
   font-size: 13px;
-  color: #6b7280;
+  color: var(--gris-500);
 }
 
 .fecha-label {
@@ -889,12 +889,12 @@
 }
 
 .estado-badge.vencida {
-  background: #fee2e2;
-  color: #dc2626;
+  background: var(--rojo-suave);
+  color: var(--rojo);
 }
 
 .estado-badge.pendiente {
-  background: #fef3c7;
+  background: var(--ambar-suave);
   color: #d97706;
 }
 
@@ -908,13 +908,13 @@
 }
 
 .archivo-name {
-  color: #3b82f6;
+  color: var(--azul);
   cursor: pointer;
   text-decoration: underline;
 }
 
 .archivo-size {
-  color: #9ca3af;
+  color: var(--gris-400);
   margin-left: 4px;
 }
 
@@ -942,13 +942,13 @@
 }
 
 .entrega-item.faltan {
-  color: #dc2626;
+  color: var(--rojo);
 }
 
 .btn-ver-entregas {
   margin-top: 8px;
   padding: 6px 12px;
-  background: #3b82f6;
+  background: var(--azul);
   color: white;
   border: none;
   border-radius: 6px;

@@ -1,7 +1,8 @@
 <script setup>
 /**
- * Botones para descargar el acta de calificaciones de una materia en una sección.
- * GET /api/subjects/{subjectId}/sections/{sectionId}/acta?formato=pdf|xlsx
+ * Botones para descargar el acta de calificaciones de un curso.
+ * GET /api/cursos/{cursoId}/acta?formato=pdf|xlsx
+ * (si no se conoce el curso: GET /api/subjects/{subjectId}/sections/{sectionId}/acta)
  *
  * Si el curso aún no se cerró, el backend genera un acta PROVISIONAL.
  */
@@ -10,8 +11,9 @@ import { api } from '@/services/apiNormalized';
 import { toast } from '@/services/ToastService';
 
 const props = defineProps({
-  subjectId: { type: [Number, String], required: true },
-  sectionId: { type: [Number, String], required: true },
+  cursoId: { type: [Number, String], default: null },
+  subjectId: { type: [Number, String], default: null },
+  sectionId: { type: [Number, String], default: null },
   // Versión reducida (solo íconos) para usar dentro de tablas
   compacto: { type: Boolean, default: false }
 });
@@ -39,8 +41,11 @@ const descargar = async (formato) => {
   descargando.value = formato;
 
   try {
+    const ruta = props.cursoId
+      ? `/cursos/${props.cursoId}/acta`
+      : `/subjects/${props.subjectId}/sections/${props.sectionId}/acta`;
     const response = await api.get(
-      `/subjects/${props.subjectId}/sections/${props.sectionId}/acta`,
+      ruta,
       { params: { formato }, responseType: 'blob', silencioso: true }
     );
 

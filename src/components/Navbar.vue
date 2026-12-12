@@ -67,11 +67,6 @@ const handleLogout = async () => {
   }
 };
 
-const goToProfile = () => {
-  showMenu.value = false;
-  router.push('/perfil');
-};
-
 const toggleMenu = () => {
   showMenu.value = !showMenu.value;
 };
@@ -134,7 +129,7 @@ const closeMenu = () => {
   justify-content: space-between;
   align-items: center;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border-bottom: 2px solid #1f2937;
+  border-bottom: 2px solid var(--gris-800);
   /* Fija (no "pegajosa"): así se mueve igual que el menú lateral, que
      también es fijo, y no se separan al llegar arriba o abajo de la página */
   position: fixed;
@@ -147,7 +142,7 @@ const closeMenu = () => {
 .navbar-brand {
   font-size: 18px;
   font-weight: 600;
-  color: #1f2937;
+  color: var(--gris-800);
   text-decoration: none;
   display: flex;
   align-items: center;
@@ -155,7 +150,7 @@ const closeMenu = () => {
 }
 
 .navbar-brand:hover {
-  color: #374151;
+  color: var(--gris-700);
 }
 
 .navbar-brand::before {
@@ -168,7 +163,7 @@ const closeMenu = () => {
   align-items: center;
   gap: 14px;
   position: relative;
-  color: #1f2937;
+  color: var(--gris-800);
 }
 
 .navbar-user > span:first-of-type {
@@ -177,7 +172,7 @@ const closeMenu = () => {
 }
 
 .role-badge {
-  background: #1f2937;
+  background: var(--gris-800);
   color: white;
   padding: 5px 12px;
   border-radius: 20px;
@@ -186,7 +181,7 @@ const closeMenu = () => {
 }
 
 .role-badge.role-admin {
-  background: #7c3aed;
+  background: var(--morado);
 }
 
 .role-badge.role-profesor {
@@ -194,7 +189,7 @@ const closeMenu = () => {
 }
 
 .role-badge.role-default {
-  background: #6b7280;
+  background: var(--gris-500);
 }
 
 /* Botón ☰ del menú lateral: solo en celulares y tabletas */
@@ -207,13 +202,13 @@ const closeMenu = () => {
 
 .boton-menu {
   display: none;
-  background: #f3f4f6;
-  border: 1px solid #d1d5db;
+  background: var(--gris-100);
+  border: 1px solid var(--gris-300);
   border-radius: 6px;
   padding: 4px 10px;
   font-size: 20px;
   line-height: 1;
-  color: #1f2937;
+  color: var(--gris-800);
   cursor: pointer;
 }
 
@@ -249,8 +244,8 @@ const closeMenu = () => {
 }
 
 .dropdown-toggle {
-  background: #f3f4f6;
-  border: 1px solid #d1d5db;
+  background: var(--gris-100);
+  border: 1px solid var(--gris-300);
   cursor: pointer;
   padding: 6px 10px;
   border-radius: 6px;
@@ -258,12 +253,12 @@ const closeMenu = () => {
 }
 
 .dropdown-toggle:hover {
-  background: #e5e7eb;
+  background: var(--gris-200);
 }
 
 .dots {
   font-size: 20px;
-  color: #1f2937;
+  color: var(--gris-800);
   font-weight: bold;
   display: block;
   line-height: 1;
@@ -288,7 +283,7 @@ const closeMenu = () => {
   align-items: center;
   gap: 12px;
   padding: 14px 18px;
-  color: #374151;
+  color: var(--gris-700);
   text-decoration: none;
   font-size: 14px;
   border: none;
@@ -299,16 +294,16 @@ const closeMenu = () => {
 }
 
 .dropdown-item:hover {
-  background: #f3f4f6;
+  background: var(--gris-100);
 }
 
 .dropdown-item.logout {
-  color: #dc2626;
-  border-top: 1px solid #f3f4f6;
+  color: var(--rojo);
+  border-top: 1px solid var(--gris-100);
 }
 
 .dropdown-item.logout:hover {
-  background: #fef2f2;
+  background: var(--rojo-claro);
 }
 
 .icon {

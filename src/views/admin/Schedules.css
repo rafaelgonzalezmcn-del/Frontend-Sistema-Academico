@@ -1,0 +1,428 @@
+/*
+ * Estilos de Schedules.vue (solo se aplican a esa vista: scoped).
+ * Diciembre de 2026: se pasaron a este archivo para que la vista quede
+ * corta y sea más fácil de leer (hallazgo AR-3).
+ */
+
+/* ═══════════════════════════════════════════
+   BASE
+   ═══════════════════════════════════════════ */
+.schedules-view {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.page-header h2 {
+  margin: 0;
+  font-size: 24px;
+  color: var(--gris-900);
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.error-message {
+  background: var(--rojo-claro);
+  border: 1px solid var(--rojo-borde);
+  color: var(--rojo);
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: var(--gris-500);
+  font-size: 16px;
+}
+
+.btn-retry {
+  padding: 6px 14px;
+  background: var(--rojo);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* ═══════════════════════════════════════════
+   FILTERS BAR
+   ═══════════════════════════════════════════ */
+.filters-bar {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: var(--gris-50);
+  border: 1px solid var(--gris-200);
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 180px;
+}
+
+.filter-group label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gris-500);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.filter-group select {
+  padding: 8px 12px;
+  border: 1px solid var(--gris-300);
+  border-radius: 6px;
+  font-size: 14px;
+  background: white;
+  color: var(--gris-900);
+}
+
+/* ═══════════════════════════════════════════
+   GRID VIEW
+   ═══════════════════════════════════════════ */
+.grid-view {
+  display: flex;
+  flex-direction: column;
+}
+
+.schedule-grid-container {
+  background: white;
+  border: 1px solid var(--gris-200);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.grid-title-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 20px;
+  background: var(--gris-50);
+  border-bottom: 1px solid var(--gris-200);
+}
+
+.grid-title {
+  margin: 0;
+  font-size: 16px;
+  color: var(--gris-900);
+}
+
+.schedule-count {
+  font-size: 13px;
+  color: var(--gris-500);
+  background: var(--gris-200);
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.empty-state p {
+  color: var(--gris-500);
+  font-size: 15px;
+  margin-bottom: 16px;
+}
+
+.no-section-selected {
+  text-align: center;
+  padding: 80px 20px;
+  background: var(--gris-50);
+  border: 2px dashed var(--gris-300);
+  border-radius: 12px;
+}
+
+.no-section-selected .empty-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.no-section-selected p {
+  color: var(--gris-500);
+  font-size: 15px;
+}
+
+/* ═══════════════════════════════════════════
+   LIST VIEW
+   ═══════════════════════════════════════════ */
+.list-view .schedules-hierarchy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.year-section {
+  background: white;
+  border: 1px solid var(--gris-200);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.year-title {
+  margin: 0 0 12px;
+  font-size: 18px;
+  color: var(--gris-900);
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--gris-200);
+}
+
+.grade-section {
+  margin-left: 16px;
+  margin-bottom: 12px;
+}
+
+.grade-title {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--gris-700);
+}
+
+.section-section {
+  margin-left: 16px;
+  margin-bottom: 8px;
+}
+
+.section-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--gris-500);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.data-table th {
+  background: var(--gris-50);
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--gris-700);
+  border-bottom: 2px solid var(--gris-200);
+}
+
+.data-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--gris-100);
+  color: var(--gris-600);
+}
+
+.data-table tr:hover td {
+  background: var(--gris-50);
+}
+
+.no-schedules {
+  padding: 12px;
+  color: var(--gris-400);
+  font-style: italic;
+  font-size: 13px;
+}
+
+.no-data {
+  text-align: center;
+  padding: 40px;
+  color: var(--gris-400);
+  font-size: 15px;
+}
+
+/* ═══════════════════════════════════════════
+   BUTTONS
+   ═══════════════════════════════════════════ */
+.btn-primary {
+  background: var(--morado);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.btn-primary:hover {
+  background: #6d28d9;
+}
+
+.btn-primary.btn-sm {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.btn-secondary {
+  background: white;
+  color: var(--gris-700);
+  border: 1px solid var(--gris-300);
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-secondary:hover {
+  background: var(--gris-50);
+}
+
+.btn-secondary.btn-sm {
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.btn-danger {
+  background: var(--rojo-medio);
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.btn-danger:hover {
+  background: var(--rojo);
+}
+
+.btn-cancel {
+  background: white;
+  color: var(--gris-700);
+  border: 1px solid var(--gris-300);
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-cancel:hover {
+  background: var(--gris-50);
+}
+
+/* ═══════════════════════════════════════════
+   MODAL
+   ═══════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: white;
+  border-radius: 12px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--gris-200);
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--gris-900);
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: var(--gris-500);
+  padding: 0;
+  line-height: 1;
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gris-700);
+}
+
+.form-group select,
+.form-group input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--gris-300);
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--gris-200);
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .filters-bar {
+    flex-direction: column;
+  }
+
+}

@@ -172,8 +172,8 @@ onMounted(fetchData);
 
 .btn-back {
   padding: 8px 16px;
-  background: #f3f4f6;
-  border: 1px solid #d1d5db;
+  background: var(--gris-100);
+  border: 1px solid var(--gris-300);
   border-radius: 6px;
   cursor: pointer;
   font-size: 14px;
@@ -181,12 +181,12 @@ onMounted(fetchData);
 }
 
 .btn-back:hover {
-  background: #e5e7eb;
+  background: var(--gris-200);
 }
 
 .student-info-card {
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
+  background: var(--gris-50);
+  border: 1px solid var(--gris-200);
   border-radius: 8px;
   padding: 16px 20px;
   margin-bottom: 20px;
@@ -195,14 +195,14 @@ onMounted(fetchData);
 .student-info-card h3 {
   margin: 0 0 8px;
   font-size: 18px;
-  color: #111827;
+  color: var(--gris-900);
 }
 
 .student-details {
   display: flex;
   gap: 20px;
   font-size: 14px;
-  color: #6b7280;
+  color: var(--gris-500);
 }
 
 .summary-cards {
@@ -214,7 +214,7 @@ onMounted(fetchData);
 
 .summary-card {
   background: white;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--gris-200);
   border-radius: 8px;
   padding: 16px;
   text-align: center;
@@ -224,23 +224,23 @@ onMounted(fetchData);
   display: block;
   font-size: 28px;
   font-weight: 700;
-  color: #374151;
+  color: var(--gris-700);
 }
 
 .summary-card .summary-label {
   font-size: 13px;
-  color: #6b7280;
+  color: var(--gris-500);
 }
 
 .summary-card.approved .summary-number { color: #16a34a; }
-.summary-card.failed .summary-number { color: #dc2626; }
+.summary-card.failed .summary-number { color: var(--rojo); }
 .summary-card.pending .summary-number { color: #2563eb; }
 
 .empty-state {
   text-align: center;
   padding: 40px;
-  color: #6b7280;
-  background: #f9fafb;
+  color: var(--gris-500);
+  background: var(--gris-50);
   border-radius: 8px;
 }
 
@@ -252,14 +252,14 @@ onMounted(fetchData);
   gap: 10px;
   padding: 40px 0;
   font-size: 15px;
-  color: #6b7280;
+  color: var(--gris-500);
 }
 
 .loading-spinner {
   width: 20px;
   height: 20px;
-  border: 3px solid #e5e7eb;
-  border-top-color: #7c3aed;
+  border: 3px solid var(--gris-200);
+  border-top-color: var(--morado);
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -277,9 +277,9 @@ onMounted(fetchData);
 }
 
 .error-message[data-type="notfound"] {
-  color: #6b7280;
-  background: #f9fafb;
-  border-color: #e5e7eb;
+  color: var(--gris-500);
+  background: var(--gris-50);
+  border-color: var(--gris-200);
 }
 
 .error-message[data-type="auth"] {
@@ -289,9 +289,9 @@ onMounted(fetchData);
 }
 
 .error-message[data-type="server"] {
-  color: #dc2626;
-  background: #fef2f2;
-  border-color: #fecaca;
+  color: var(--rojo);
+  background: var(--rojo-claro);
+  border-color: var(--rojo-borde);
 }
 
 .error-icon {
@@ -309,7 +309,7 @@ onMounted(fetchData);
   display: inline-block;
   margin-top: 12px;
   padding: 8px 20px;
-  background: #7c3aed;
+  background: var(--morado);
   color: white;
   border: none;
   border-radius: 6px;
@@ -330,8 +330,8 @@ onMounted(fetchData);
   font-weight: 500;
 }
 
-.badge-success { background: #dcfce7; color: #166534; }
-.badge-danger { background: #fef2f2; color: #dc2626; }
-.badge-info { background: #dbeafe; color: #1e40af; }
-.badge-secondary { background: #f3f4f6; color: #6b7280; }
+.badge-success { background: var(--verde-suave); color: var(--verde-oscuro); }
+.badge-danger { background: var(--rojo-claro); color: var(--rojo); }
+.badge-info { background: var(--azul-suave); color: var(--azul-oscuro); }
+.badge-secondary { background: var(--gris-100); color: var(--gris-500); }
 </style>

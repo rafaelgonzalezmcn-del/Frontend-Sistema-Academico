@@ -1,7 +1,8 @@
 <script setup>
 import { ref, onMounted, computed, watch } from 'vue';
 import { apiNormalized as api } from '../../services/apiNormalized';
-import apiRaw from '../../services/api';
+import { api as apiRaw } from '@/services/apiNormalized';
+import { cargarCatalogo } from '@/composables/useCatalogos';
 import SelectorModal from '../../components/SelectorModal.vue';
 
 const sections = ref([]);
@@ -74,8 +75,8 @@ const fetchData = async () => {
   try {
     const [sectionsRes, gradesRes, yearsRes] = await Promise.all([
       api.get('/sections', { params: { per_page: 100 } }),
-      api.get('/grades'),
-      api.get('/school-years')
+      cargarCatalogo(api, '/grades'),
+      cargarCatalogo(api, '/school-years')
     ]);
     // Con apiNormalized, response.data ya tiene los datos normalizados
     sections.value = sectionsRes.data;
@@ -98,7 +99,7 @@ const fetchStudents = async (sectionId) => {
 
     // Obtener estudiantes disponibles (sin sección o en otra sección)
     // Obtener todos los usuarios con rol estudiante (sin paginación)
-    const availableRes = await apiRaw.get('/users', { params: { role: 'estudiante', per_page: 100 } });
+    const availableRes = await apiRaw.get('/users', { silencioso: true, params: { role: 'estudiante', per_page: 100 } });
     console.log('Available response:', availableRes);
     const allStudents = availableRes.data?.data || availableRes.data || [];
     console.log('All students', allStudents);
@@ -137,11 +138,6 @@ const filteredSections = computed(() => {
   return result;
 });
 
-// Reset page when filters change
-const resetPageOnFilterChange = () => {
-  currentPage.value = 1;
-};
-
 // Watch section filters - reset to page 1 when filter changes 
 // (user is intentionally filtering, so start from beginning)
 watch([searchQuery, filterGrade, filterSchoolYear], () => {
@@ -174,7 +170,7 @@ const closeEnrollModal = () => {
 
 const enrollStudent = async (studentId) => {
   try {
-    await apiRaw.patch(`/users/${studentId}/assign-section`, { section_id: selectedSection.value.id });
+    await apiRaw.patch(`/users/${studentId}/assign-section`, { section_id: selectedSection.value.id }, { silencioso: true });
     await fetchStudents(selectedSection.value.id);
   } catch (e) {
     const status = e.response?.status;
@@ -550,23 +546,23 @@ onMounted(fetchData);
 }
 
 .capacity-badge.available {
-  background: #dcfce7;
-  color: #166534;
+  background: var(--verde-suave);
+  color: var(--verde-oscuro);
 }
 
 .capacity-badge.full {
-  background: #fef2f2;
-  color: #dc2626;
+  background: var(--rojo-claro);
+  color: var(--rojo);
 }
 
 .capacity-badge.unlimited {
-  background: #f3f4f6;
-  color: #6b7280;
+  background: var(--gris-100);
+  color: var(--gris-500);
   font-style: italic;
 }
 
 .warning-text {
-  color: #dc2626;
+  color: var(--rojo);
   font-weight: 600;
   margin-top: 12px;
 }
@@ -579,8 +575,8 @@ onMounted(fetchData);
 
 .current-section-badge {
   display: inline-block;
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--ambar-suave);
+  color: var(--ambar-oscuro);
   padding: 2px 6px;
   border-radius: 4px;
   font-size: 11px;
@@ -592,7 +588,7 @@ onMounted(fetchData);
   gap: 12px;
   margin-bottom: 16px;
   padding: 12px;
-  background: #f9fafb;
+  background: var(--gris-50);
   border-radius: 8px;
   align-items: center;
   flex-wrap: wrap;
@@ -607,7 +603,7 @@ onMounted(fetchData);
 .filter-select {
   width: 100%;
   padding: 8px 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--gris-300);
   border-radius: 6px;
   font-size: 14px;
 }
@@ -615,14 +611,14 @@ onMounted(fetchData);
 .filter-input:focus,
 .filter-select:focus {
   outline: none;
-  border-color: #3b82f6;
+  border-color: var(--azul);
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
 }
 
 .empty-list {
   text-align: center;
   padding: 32px;
-  color: #9ca3af;
+  color: var(--gris-400);
 }
 
 /* ─── Paginación ──────────────────────────────────────────── */
@@ -650,9 +646,9 @@ onMounted(fetchData);
   min-width: 36px;
   height: 36px;
   padding: 0 8px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--gris-300);
   background: white;
-  color: #374151;
+  color: var(--gris-700);
   border-radius: 6px;
   font-size: 14px;
   cursor: pointer;
@@ -663,14 +659,14 @@ onMounted(fetchData);
 }
 
 .btn-pagination:hover:not(.disabled):not(.active) {
-  background: #f3f4f6;
-  border-color: #9ca3af;
+  background: var(--gris-100);
+  border-color: var(--gris-400);
 }
 
 .btn-pagination.active {
-  background: #3b82f6;
+  background: var(--azul);
   color: white;
-  border-color: #3b82f6;
+  border-color: var(--azul);
 }
 
 .btn-pagination.disabled {
@@ -680,7 +676,7 @@ onMounted(fetchData);
 
 .pagination-ellipsis {
   padding: 0 4px;
-  color: #9ca3af;
+  color: var(--gris-400);
   font-size: 14px;
 }
 </style>
